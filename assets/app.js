@@ -1,0 +1,70 @@
+"use strict";
+
+const NOMES = {
+  CGH: "São Paulo (Congonhas)", GRU: "São Paulo (Guarulhos)",
+  VCP: "Campinas", SDU: "Rio (Santos Dumont)", GIG: "Rio (Galeão)",
+  BSB: "Brasília", CNF: "Belo Horizonte", POA: "Porto Alegre",
+  CWB: "Curitiba", FLN: "Florianópolis", SSA: "Salvador",
+  REC: "Recife", FOR: "Fortaleza", NAT: "Natal", MCZ: "Maceió",
+  GYN: "Goiânia", CGR: "Campo Grande", IGU: "Foz do Iguaçu",
+  EZE: "Buenos Aires", SCL: "Santiago", LIM: "Lima", BOG: "Bogotá",
+  MVD: "Montevidéu", ASU: "Assunção"
+};
+
+const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const dataBR = iso => {
+  if (!iso) return "";
+  const [a, m, d] = iso.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+};
+const dataHoraBR = iso => new Date(iso).toLocaleString("pt-BR", {
+  day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+});
+
+async function main() {
+  const statusEl = document.getElementById("status");
+  const lista = document.getElementById("lista");
+  let dados;
+  try {
+    const resp = await fetch("data/deals.json", { cache: "no-store" });
+    dados = await resp.json();
+  } catch (e) {
+    statusEl.textContent = "Não consegui carregar os dados agora. Tente recarregar a página.";
+    statusEl.classList.add("aviso");
+    return;
+  }
+
+  const quando = dados.dados_de ? `Dados de ${dataHoraBR(dados.dados_de)}.` : "";
+  statusEl.textContent = `${dados.detalhe || ""} ${quando}`.trim();
+  if (dados.status !== "ok") statusEl.classList.add("aviso");
+
+  const ops = dados.oportunidades || [];
+  if (!ops.length) {
+    lista.innerHTML = `<p class="vazio">Nenhuma oportunidade de verdade no momento.
+      Quando aparecer uma tarifa bem abaixo do normal, ela entra aqui.</p>`;
+    return;
+  }
+
+  lista.innerHTML = ops.map(o => {
+    const destino = NOMES[o.destino] ? `${NOMES[o.destino]} (${o.destino})` : o.destino;
+    const desconto = o.desconto_pct != null
+      ? `<div class="desconto">${String(o.desconto_pct).replace(".", ",")}% abaixo do normal da rota${o.mediana_rota_brl ? ` (mediana ${brl(o.mediana_rota_brl)})` : ""}</div>`
+      : `<div class="desconto">Abaixo do teto da região (${brl(o.teto_regiao_brl)})</div>`;
+    const stale = o.desatualizado ? ` <span class="badge stale">preço antigo — confira</span>` : "";
+    const escalas = o.escalas === 0 ? "direto" : (o.escalas ? `${o.escalas} escala(s)` : "");
+    return `<article class="card">
+      <div>
+        <div class="rota">${o.origem} → ${destino}${stale}</div>
+        <div class="datas">${dataBR(o.ida)}${o.volta ? ` → volta ${dataBR(o.volta)}` : " (só ida)"}${escalas ? ` · ${escalas}` : ""}${o.companhia ? ` · ${o.companhia}` : ""}</div>
+        <div class="meta">Fonte: ${o.fonte} · visto em ${dataHoraBR(o.observado_em)}</div>
+      </div>
+      <div class="preco">
+        <div class="valor">${brl(o.preco_brl)}</div>
+        ${desconto}
+        <a class="botao" href="${o.link}" target="_blank" rel="noopener">Ver / comprar</a>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+main();

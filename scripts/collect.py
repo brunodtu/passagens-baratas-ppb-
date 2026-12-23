@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Coletor de passagens baratas saindo de Presidente Prudente (PPB).
+
+Roda sozinho no GitHub Actions (de hora em hora), sem nenhum agente de IA:
+custo de operacao em tokens = zero.
+
+Fonte de precos: Travelpayouts/Aviasales Data API (preços em cache das
+buscas de usuarios, ultimas ~48h). Exige token de afiliado proprio, lido da
+variavel de ambiente TRAVELPAYOUTS_TOKEN (secret do repositorio). Sem token,
+o script nao inventa preco nenhum: mantem os ultimos dados conhecidos
+(seed verificado) e marca o status como "aguardando_token".
+
+Algoritmo de oportunidade:
+- Guarda historico de observacoes por rota em data/history.json.
+- Linha de base da rota = mediana dos precos observados (excluindo a
+  observacao avaliada), exigindo um minimo de observacoes.
+- Uma tarifa vira "oportunidade" se estiver >= desconto_minimo_pct abaixo
+  da mediana OU abaixo do teto absoluto da regiao do destino.
+- Score ordena as oportunidades (desconto pesa mais que preco absoluto).
+- Dado com mais de stale_horas e marcado como desatualizado na pagina.
+"""
+import json
+import os
+import statistics
+import sys
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG_PATH = ROOT / "config.json"
+HISTORY_PATH = ROOT / "data" / "history.json"
+DEALS_PATH = ROOT / "data" / "deals.json"
+API_URL = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
+
+# Destinos por regiao para o teto absoluto (lista curta, editavel no config).
+# Qualquer destino fora das listas cai no teto "resto_do_mundo".
+REGIOES = {
+    "brasil": set(
+        "CGH GRU VCP SDU GIG BSB CNF POA CWB FLN SSA REC FOR NAT MCZ AJU JPA "
+        "SLZ BEL MAO CGB CGR GYN VIX PMW THE PVH RBR MCP BVB IGU NVT JOI CXJ "
+        "LDB MGF RAO UDI".split()
+    ),
+    "america_do_sul": set(
+        "EZE AEP COR MDZ SCL LIM BOG MDE UIO GYE ASU MVD PDP LPB VVI CCS".split()
+    ),
+}
+
+
+def load_json(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return default
+
+
+def save_json(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def regiao(destino):
+    for nome, codigos in REGIOES.items():
+        if destino in codigos:
+            return nome
+    return "resto_do_mundo"
+
+
+def fetch_travelpayouts(token, origem, moeda):
+    """Busca preços em cache saindo da origem, qualquer destino (ida e volta)."""
+    params = {
+        "origin": origem,
+        "one_way": "false",
+        "unique": "false",
+        "sorting": "price",
+        "currency": moeda,
+        "limit": "1000",
+        "page": "1",
+    }
+    url = API_URL + "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(
+        url,
+        headers={
+            "X-Access-Token": token,
+            "Accept-Encoding": "gzip",
+            "User-Agent": "passagens-baratas-ppb (github actions)",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        raw = resp.read()
+        if resp.headers.get("Content-Encoding") == "gzip":
+            import gzip
+
+            raw = gzip.decompress(raw)
+    payload = json.loads(raw.decode("utf-8"))
+    if not payload.get("success"):
+        raise RuntimeError(f"Travelpayouts retornou erro: {payload.get('error')}")
+    agora = datetime.now(timezone.utc).isoformat()
+    observacoes = []
+    for item in payload.get("data") or []:
+        preco = item.get("price")
+        destino = item.get("destination_airport") or item.get("destination")
+        ida = (item.get("departure_at") or "")[:10]
+        volta = (item.get("return_at") or "")[:10] or None
+        if not preco or not destino or not ida:
+            continue
+        link = item.get("link") or ""
+        if link.startswith("/"):
+            link = "https://www.aviasales.com" + link
+        observacoes.append(
+            {
+                "origem": origem,
+                "destino": destino,
+                "ida": ida,
+                "volta": volta,
+                "preco_brl": round(float(preco), 2),
+                "companhia": item.get("airline"),
+                "escalas": item.get("transfers"),
+                "fonte": "Travelpayouts/Aviasales (cache)",
+                "observado_em": agora,
+                "link": link or None,
+            }
+        )
+    return observacoes
+
+
+def merge_history(history, novas, max_dias=180):
+    obs = history.get("observacoes", [])
+    chaves = {
+        (o["origem"], o["destino"], o["ida"], o.get("volta"), o["preco_brl"],
+         o["observado_em"][:10])
+        for o in obs
+    }
+    for o in novas:
+        chave = (o["origem"], o["destino"], o["ida"], o.get("volta"),
+                 o["preco_brl"], o["observado_em"][:10])
+        if chave not in chaves:
+            obs.append(o)
+            chaves.add(chave)
+    limite = (datetime.now(timezone.utc) - timedelta(days=max_dias)).date().isoformat()
+    obs = [o for o in obs if o["observado_em"][:10] >= limite]
+    obs.sort(key=lambda o: o["observado_em"])
+    return {"observacoes": obs}
+
+
+def google_flights_link(o):
+    q = f"Voos de {o['origem']} para {o['destino']} {o['ida']}"
+    if o.get("volta"):
+        q += f" volta {o['volta']}"
+    return "https://www.google.com/travel/flights?q=" + urllib.parse.quote(q)
+
+
+def avaliar(history, config, agora):
+    """Aplica o algoritmo e devolve as oportunidades ordenadas por score."""
+    desconto_min = config["desconto_minimo_pct"]
+    min_obs = config["min_observacoes_baseline"]
+    tetos = config["tetos_absolutos_brl"]
+    stale_horas = config["stale_horas"]
+
+    por_rota = {}
+    for o in history["observacoes"]:
+        por_rota.setdefault((o["origem"], o["destino"]), []).append(o)
+
+    # Candidatas: observacao mais recente de cada combinacao rota+datas.
+    candidatas = {}
+    for o in history["observacoes"]:
+        chave = (o["origem"], o["destino"], o["ida"], o.get("volta"))
+        if chave not in candidatas or o["observado_em"] > candidatas[chave]["observado_em"]:
+            candidatas[chave] = o
+
+    oportunidades = []
+    for o in candidatas.values():
+        rota_obs = por_rota[(o["origem"], o["destino"])]
+        baseline_precos = [x["preco_brl"] for x in rota_obs if x is not o]
+        mediana = (
+            statistics.median(baseline_precos)
+            if len(baseline_precos) >= min_obs
+            else None
+        )
+        desconto = (
+            round((1 - o["preco_brl"] / mediana) * 100, 1) if mediana else None
+        )
+        teto = tetos[regiao(o["destino"])]
+        abaixo_do_teto = o["preco_brl"] <= teto
+        abaixo_da_mediana = desconto is not None and desconto >= desconto_min
+        if not (abaixo_do_teto or abaixo_da_mediana):
+            continue
+        observado = datetime.fromisoformat(o["observado_em"])
+        idade_h = (agora - observado).total_seconds() / 3600
+        score = (desconto or 0) + (15 if abaixo_do_teto else 0)
+        oportunidades.append(
+            {
+                **o,
+                "mediana_rota_brl": round(mediana, 2) if mediana else None,
+                "desconto_pct": desconto,
+                "teto_regiao_brl": teto,
+                "regiao": regiao(o["destino"]),
+                "score": round(score, 1),
+                "desatualizado": idade_h > stale_horas,
+                "link": o.get("link") or google_flights_link(o),
+            }
+        )
+    oportunidades.sort(key=lambda d: (-d["score"], d["preco_brl"]))
+    return oportunidades[: config["max_oportunidades"]]
+
+
+def main():
+    config = load_json(CONFIG_PATH, {})
+    config.setdefault("origem", "PPB")
+    config.setdefault("moeda", "brl")
+    config.setdefault("desconto_minimo_pct", 25)
+    config.setdefault("min_observacoes_baseline", 5)
+    config.setdefault(
+        "tetos_absolutos_brl",
+        {"brasil": 550, "america_do_sul": 1200, "resto_do_mundo": 2500},
+    )
+    config.setdefault("stale_horas", 48)
+    config.setdefault("max_oportunidades", 30)
+
+    history = load_json(HISTORY_PATH, {"observacoes": []})
+    agora = datetime.now(timezone.utc)
+    token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
+
+    status = "aguardando_token"
+    detalhe = (
+        "Sem token da fonte: mostrando os últimos preços verificados "
+        "(seed), sem inventar tarifa nova."
+    )
+    novas = []
+    if token:
+        try:
+            novas = fetch_travelpayouts(token, config["origem"], config["moeda"])
+            status = "ok" if novas else "sem_dados_cache"
+            detalhe = (
+                f"{len(novas)} preços em cache recebidos da Travelpayouts."
+                if novas
+                else "A fonte respondeu, mas sem preços em cache para PPB "
+                "nesta rodada (cobertura de aeroporto pequeno pode ser fraca)."
+            )
+        except Exception as exc:  # rede/API fora: mantem ultimo dado conhecido
+            status = "erro_fonte"
+            detalhe = f"Falha ao consultar a fonte ({exc}); mantendo últimos dados."
+
+    if novas:
+        history = merge_history(history, novas)
+        save_json(HISTORY_PATH, history)
+
+    oportunidades = avaliar(history, config, agora)
+    ultima_obs = max(
+        (o["observado_em"] for o in history["observacoes"]), default=None
+    )
+    save_json(
+        DEALS_PATH,
+        {
+            "gerado_em": agora.isoformat(),
+            "dados_de": ultima_obs,
+            "status": status,
+            "detalhe": detalhe,
+            "origem": config["origem"],
+            "oportunidades": oportunidades,
+        },
+    )
+    print(f"status={status} novas={len(novas)} oportunidades={len(oportunidades)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
