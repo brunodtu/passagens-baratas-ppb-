@@ -311,6 +311,30 @@
       "fonte": "Travelpayouts/Aviasales (cache)",
       "observado_em": "2026-12-23T12:47:38.709179+00:00",
       "link": "https://www.aviasales.com/search/PPB1803SDU22031?t=AD18053484001805366700000305PPBVCPSDU18057423001805760900000310SDUVCPPPB_36e35de9ffc5b69dc6910603a41779d9_17389&search_date=22122026&expected_price_uuid=01a29ea9-c1a4-8030-ab9f-5003d0ef4033&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=1SCsQxvy9XTvG9VQGYYQEA&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1190"
+    },
+    {
+      "origem": "PPB",
+      "destino": "GIG",
+      "ida": "2027-03-18",
+      "volta": "2027-03-22",
+      "preco_brl": 982.0,
+      "companhia": "AD",
+      "escalas": 1,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-23T17:42:56.583945+00:00",
+      "link": "https://www.aviasales.com/search/PPB1803RIO22031?t=AD18053832001805400000000280PPBVCPGIG18056952001805729100000565GIGCGHPPB_05f0c3c9648997a23282bd8fdfa2c55e_14378&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=FTkYtwZ0yaI-ohHyhRb3CQ&expected_price_source=share&expected_price_currency=brl&expected_price=982"
+    },
+    {
+      "origem": "PPB",
+      "destino": "SDU",
+      "ida": "2027-03-18",
+      "volta": "2027-03-22",
+      "preco_brl": 1177.0,
+      "companhia": "AD",
+      "escalas": 1,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-23T17:42:56.583945+00:00",
+      "link": "https://www.aviasales.com/search/PPB1803SDU22031?t=AD18053484001805361300000215PPBVCPSDU18057141001805729100000250SDUCGHPPB_3c206df99bddca413d3e79a751f5135a_17233&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=0e8h7VwWjESoU0lYc9mGAA&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1177"
     }
   ]
 }
