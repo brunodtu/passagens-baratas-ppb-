@@ -38,18 +38,14 @@ async function main() {
   statusEl.textContent = `${dados.detalhe || ""} ${quando}`.trim();
   if (dados.status !== "ok") statusEl.classList.add("aviso");
 
-  const ops = dados.oportunidades || [];
-  if (!ops.length) {
-    lista.innerHTML = `<p class="vazio">Nenhuma oportunidade de verdade no momento.
-      Quando aparecer uma tarifa bem abaixo do normal, ela entra aqui.</p>`;
-    return;
-  }
-
-  lista.innerHTML = ops.map(o => {
+  const card = (o, destaque) => {
     const destino = NOMES[o.destino] ? `${NOMES[o.destino]} (${o.destino})` : o.destino;
-    const desconto = o.desconto_pct != null
-      ? `<div class="desconto">${String(o.desconto_pct).replace(".", ",")}% abaixo do normal da rota${o.mediana_rota_brl ? ` (mediana ${brl(o.mediana_rota_brl)})` : ""}</div>`
-      : `<div class="desconto">Abaixo do teto da região (${brl(o.teto_regiao_brl)})</div>`;
+    let desconto = "";
+    if (destaque) {
+      desconto = o.desconto_pct != null
+        ? `<div class="desconto">${String(o.desconto_pct).replace(".", ",")}% abaixo do normal da rota${o.mediana_rota_brl ? ` (mediana ${brl(o.mediana_rota_brl)})` : ""}</div>`
+        : `<div class="desconto">Abaixo do teto da região (${brl(o.teto_regiao_brl)})</div>`;
+    }
     const stale = o.desatualizado ? ` <span class="badge stale">preço antigo — confira</span>` : "";
     const escalas = o.escalas === 0 ? "direto" : (o.escalas ? `${o.escalas} escala(s)` : "");
     return `<article class="card">
@@ -64,7 +60,18 @@ async function main() {
         <a class="botao" href="${o.link}" target="_blank" rel="noopener">Ver / comprar</a>
       </div>
     </article>`;
-  }).join("");
+  };
+
+  const ops = dados.oportunidades || [];
+  lista.innerHTML = ops.length
+    ? ops.map(o => card(o, true)).join("")
+    : `<p class="vazio">Nenhuma oportunidade de verdade no momento.
+      Quando aparecer uma tarifa bem abaixo do normal, ela entra aqui.</p>`;
+
+  const recentes = dados.recentes || [];
+  document.getElementById("recentes").innerHTML = recentes.length
+    ? recentes.map(o => card(o, false)).join("")
+    : `<p class="vazio">Nenhum preço encontrado na última coleta.</p>`;
 }
 
 main();

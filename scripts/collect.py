@@ -324,6 +324,20 @@ def main():
         save_json(HISTORY_PATH, history)
 
     oportunidades = avaliar(history, config, agora)
+    # Precos recentes encontrados (mesmo os que ainda nao sao oportunidade),
+    # para o site mostrar o que a coleta esta enxergando.
+    candidatas = {}
+    for o in history["observacoes"]:
+        chave = (o["origem"], o["destino"], o["ida"], o.get("volta"))
+        if chave not in candidatas or o["observado_em"] > candidatas[chave]["observado_em"]:
+            candidatas[chave] = o
+    recentes = []
+    for o in candidatas.values():
+        idade_h = (agora - datetime.fromisoformat(o["observado_em"])).total_seconds() / 3600
+        recentes.append({**o, "desatualizado": idade_h > config["stale_horas"],
+                         "link": o.get("link") or google_flights_link(o)})
+    recentes.sort(key=lambda d: d["preco_brl"])
+    recentes = recentes[:30]
     ultima_obs = max(
         (o["observado_em"] for o in history["observacoes"]), default=None
     )
