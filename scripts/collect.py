@@ -87,8 +87,11 @@ DESTINOS = (
 )
 DESTINOS = list(dict.fromkeys(DESTINOS.split()))
 
-# Destinos principais: consultados mes a mes (rotacao por hora).
-DESTINOS_PRINCIPAIS = "SAO CGH RIO BSB BHZ POA CWB SSA REC FOR FLN GYN CGR".split()
+# Destinos com voo direto saindo de PPB (pesquisa em 23/12/2026):
+# regulares: CGH (Gol), VCP/BPS/NAT (Azul); alta temporada: MCZ (Azul);
+# JPA, REC e GRU aparecem em malhas recentes/sazonais. Consultados
+# mes a mes, todos os 12 meses, em toda coleta.
+DESTINOS_DIRETOS = "CGH VCP BPS NAT MCZ JPA REC GRU".split()
 
 
 def _get_json(token, params):
@@ -133,8 +136,8 @@ def fetch_travelpayouts(token, origem, moeda):
     1. consulta aberta (qualquer destino, qualquer data);
     2. uma consulta por destino da lista DESTINOS;
     3. uma consulta por mes (proximos 12 meses, qualquer destino);
-    4. destinos principais mes a mes, em rotacao: a cada hora cobre 3
-       meses diferentes, fechando os 12 meses a cada 4 horas.
+    4. destinos com voo direto de PPB mes a mes, todos os 12 meses,
+       em toda coleta (para montar a media de cada rota direta rapido).
     Falha numa consulta nao derruba as outras.
     """
     base = {
@@ -152,10 +155,8 @@ def fetch_travelpayouts(token, origem, moeda):
     meses = _meses_a_frente(12)
     for mes in meses:
         consultas.append({**base, "departure_at": mes})
-    hora = datetime.now(timezone.utc).hour
-    meses_rotacao = [meses[(hora * 3 + i) % 12] for i in range(3)]
-    for destino in DESTINOS_PRINCIPAIS:
-        for mes in meses_rotacao:
+    for destino in DESTINOS_DIRETOS:
+        for mes in meses:
             consultas.append({**base, "destination": destino, "departure_at": mes})
 
     agora = datetime.now(timezone.utc).isoformat()
@@ -324,8 +325,12 @@ def main():
         save_json(HISTORY_PATH, history)
 
     oportunidades = avaliar(history, config, agora)
-    # Precos recentes encontrados (mesmo os que ainda nao sao oportunidade),
-    # para o site mostrar o que a coleta esta enxergando.
+    # So precos abaixo da media da rota (mediana do historico, minimo de
+    # 3 observacoes) ou abaixo do teto da regiao. Nada acima da media
+    # aparece no site.
+    por_rota = {}
+    for o in history["observacoes"]:
+        por_rota.setdefault((o["origem"], o["destino"]), []).append(o)
     candidatas = {}
     for o in history["observacoes"]:
         chave = (o["origem"], o["destino"], o["ida"], o.get("volta"))
@@ -333,8 +338,19 @@ def main():
             candidatas[chave] = o
     recentes = []
     for o in candidatas.values():
+        rota_obs = por_rota[(o["origem"], o["destino"])]
+        baseline = [x["preco_brl"] for x in rota_obs if x is not o]
+        mediana = statistics.median(baseline) if len(baseline) >= 3 else None
+        teto = config["tetos_absolutos_brl"][regiao(o["destino"])]
+        abaixo_media = mediana is not None and o["preco_brl"] < mediana
+        if not (abaixo_media or o["preco_brl"] <= teto):
+            continue
         idade_h = (agora - datetime.fromisoformat(o["observado_em"])).total_seconds() / 3600
-        recentes.append({**o, "desatualizado": idade_h > config["stale_horas"],
+        recentes.append({**o,
+                         "mediana_rota_brl": round(mediana, 2) if mediana else None,
+                         "desconto_pct": round((1 - o["preco_brl"] / mediana) * 100, 1) if mediana else None,
+                         "teto_regiao_brl": teto,
+                         "desatualizado": idade_h > config["stale_horas"],
                          "link": o.get("link") or google_flights_link(o)})
     recentes.sort(key=lambda d: d["preco_brl"])
     recentes = recentes[:30]

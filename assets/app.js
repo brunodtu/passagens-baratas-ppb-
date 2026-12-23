@@ -7,6 +7,8 @@ const NOMES = {
   CWB: "Curitiba", FLN: "Florianópolis", SSA: "Salvador",
   REC: "Recife", FOR: "Fortaleza", NAT: "Natal", MCZ: "Maceió",
   GYN: "Goiânia", CGR: "Campo Grande", IGU: "Foz do Iguaçu",
+  BPS: "Porto Seguro", JPA: "João Pessoa", AJU: "Aracaju",
+  SLZ: "São Luís", BEL: "Belém", MAO: "Manaus", VIX: "Vitória",
   EZE: "Buenos Aires", SCL: "Santiago", LIM: "Lima", BOG: "Bogotá",
   MVD: "Montevidéu", ASU: "Assunção"
 };
@@ -70,7 +72,7 @@ async function main() {
 
   const recentes = dados.recentes || [];
   document.getElementById("recentes").innerHTML = recentes.length
-    ? recentes.map(o => card(o, false)).join("")
+    ? recentes.map(o => card(o, true)).join("")
     : `<p class="vazio">Nenhum preço encontrado na última coleta.</p>`;
 }
 
