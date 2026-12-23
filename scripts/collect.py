@@ -350,6 +350,7 @@ def main():
             "detalhe": detalhe,
             "origem": config["origem"],
             "oportunidades": oportunidades,
+            "recentes": recentes,
         },
     )
     print(f"status={status} novas={len(novas)} oportunidades={len(oportunidades)}")
