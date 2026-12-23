@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-23T10:39:55.385895+00:00",
-  "dados_de": "2026-12-21T22:54:00-03:00",
-  "status": "aguardando_token",
-  "detalhe": "Sem token da fonte: mostrando os últimos preços verificados (seed), sem inventar tarifa nova.",
+  "gerado_em": "2026-12-23T12:41:41.355229+00:00",
+  "dados_de": "2026-12-23T12:41:41.953985+00:00",
+  "status": "ok",
+  "detalhe": "2 preços em cache recebidos da Travelpayouts.",
   "origem": "PPB",
   "oportunidades": [
     {
@@ -16,11 +16,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-26",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 22.2,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.2,
+      "score": 37.4,
       "desatualizado": false
     },
     {
@@ -34,11 +34,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-28%20volta%202027-01-31",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 22.2,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.2,
+      "score": 37.4,
       "desatualizado": false
     },
     {
@@ -52,11 +52,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-27",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 22.2,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.2,
+      "score": 37.4,
       "desatualizado": false
     },
     {
@@ -70,11 +70,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-21%20volta%202027-01-25",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 21.0,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 21.2,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 36.0,
+      "score": 36.2,
       "desatualizado": false
     },
     {
@@ -88,11 +88,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-29",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 17.8,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 32.8,
+      "score": 33.1,
       "desatualizado": false
     },
     {
@@ -106,11 +106,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-20%20volta%202027-01-24",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 17.8,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 32.8,
+      "score": 33.1,
       "desatualizado": false
     },
     {
@@ -124,11 +124,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-30",
-      "mediana_rota_brl": 662,
-      "desconto_pct": 17.8,
+      "mediana_rota_brl": 664.0,
+      "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 32.8,
+      "score": 33.1,
       "desatualizado": false
     }
   ]

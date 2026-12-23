@@ -263,6 +263,30 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": null
+    },
+    {
+      "origem": "PPB",
+      "destino": "CGH",
+      "ida": "2027-07-04",
+      "volta": "2027-07-21",
+      "preco_brl": 841.0,
+      "companhia": "G3",
+      "escalas": 0,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-23T12:41:41.953985+00:00",
+      "link": "https://www.aviasales.com/search/PPB0407SAO21071?t=G318147033001814707500000070PPBCGH18161790001816183500000075CGHPPB_cf2d5a3ea42d0f059c350513aa509d82_12329&search_date=19122026&expected_price_uuid=01a28ed0-7682-8040-2424-3d33c9acd254&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=s3WGS1ECmmDSkLnWUsu1vQ&expected_price_source=share&expected_price_currency=brl&expected_price=841"
+    },
+    {
+      "origem": "PPB",
+      "destino": "GIG",
+      "ida": "2027-03-18",
+      "volta": "2027-03-22",
+      "preco_brl": 961.0,
+      "companhia": "G3",
+      "escalas": 1,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-23T12:41:41.953985+00:00",
+      "link": "https://www.aviasales.com/search/PPB1803RIO22031?t=G318053724001805384400000200PPBCGHGIG18057336001805801100001125GIGCGHPPB_d513586fe8cb386a3bd006086812be94_14046&search_date=22122026&expected_price_uuid=01a29ea9-c1a4-8030-ab9f-5003d0ef4033&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=SyfVdJ7PSEXlK2qvrMi3cg&expected_price_source=share&expected_price_currency=brl&expected_price=961"
     }
   ]
 }
