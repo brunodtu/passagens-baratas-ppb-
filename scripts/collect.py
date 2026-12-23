@@ -266,7 +266,7 @@ def avaliar(history, config, agora):
             continue
         observado = datetime.fromisoformat(o["observado_em"])
         idade_h = (agora - observado).total_seconds() / 3600
-        score = (desconto or 0) + (15 if abaixo_do_teto else 0)
+        score = desconto or 0  # criterio do Bruno: maior desconto, independente do valor
         oportunidades.append(
             {
                 **o,
@@ -352,7 +352,7 @@ def main():
                          "teto_regiao_brl": teto,
                          "desatualizado": idade_h > config["stale_horas"],
                          "link": o.get("link") or google_flights_link(o)})
-    recentes.sort(key=lambda d: d["preco_brl"])
+    recentes.sort(key=lambda d: (-(d["desconto_pct"] or 0), d["preco_brl"]))
     recentes = recentes[:30]
     ultima_obs = max(
         (o["observado_em"] for o in history["observacoes"]), default=None
