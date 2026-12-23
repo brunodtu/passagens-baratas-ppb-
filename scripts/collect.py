@@ -358,3 +358,5 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+# v2: secao de precos recentes no site
