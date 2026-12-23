@@ -137,7 +137,10 @@ def fetch_travelpayouts(token, origem, moeda):
     2. uma consulta por destino da lista DESTINOS;
     3. uma consulta por mes (proximos 12 meses, qualquer destino);
     4. destinos com voo direto de PPB mes a mes, todos os 12 meses,
-       em toda coleta (para montar a media de cada rota direta rapido).
+       em toda coleta (para montar a media de cada rota direta rapido);
+    5. TODOS os destinos mes a mes em rotacao: a cada hora, 2 meses
+       diferentes para os 98 destinos, fechando o ano todo a cada
+       6 horas. Somando as camadas: ~400 consultas por coleta.
     Falha numa consulta nao derruba as outras.
     """
     base = {
@@ -157,6 +160,11 @@ def fetch_travelpayouts(token, origem, moeda):
         consultas.append({**base, "departure_at": mes})
     for destino in DESTINOS_DIRETOS:
         for mes in meses:
+            consultas.append({**base, "destination": destino, "departure_at": mes})
+    hora = datetime.now(timezone.utc).hour
+    meses_rotacao = [meses[(hora % 6) * 2], meses[(hora % 6) * 2 + 1]]
+    for destino in DESTINOS:
+        for mes in meses_rotacao:
             consultas.append({**base, "destination": destino, "departure_at": mes})
 
     agora = datetime.now(timezone.utc).isoformat()
@@ -200,6 +208,8 @@ def fetch_travelpayouts(token, origem, moeda):
     if erros == len(consultas):
         raise RuntimeError("todas as consultas a Travelpayouts falharam")
     print(f"consultas={len(consultas)} erros={erros}")
+    fetch_travelpayouts.ultimas_consultas = len(consultas)
+    fetch_travelpayouts.ultimos_erros = erros
     return observacoes
 
 
@@ -311,7 +321,9 @@ def main():
             novas = fetch_travelpayouts(token, config["origem"], config["moeda"])
             status = "ok" if novas else "sem_dados_cache"
             detalhe = (
-                f"{len(novas)} preços em cache recebidos da Travelpayouts."
+                f"{len(novas)} preços em cache recebidos da Travelpayouts "
+                f"({getattr(fetch_travelpayouts, 'ultimas_consultas', 0)} consultas, "
+                f"{getattr(fetch_travelpayouts, 'ultimos_erros', 0)} erros)."
                 if novas
                 else "A fonte respondeu, mas sem preços em cache para PPB "
                 "nesta rodada (cobertura de aeroporto pequeno pode ser fraca)."
