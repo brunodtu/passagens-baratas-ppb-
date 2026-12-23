@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-23T17:47:45.470335+00:00",
+  "gerado_em": "2026-12-23T17:52:20.061302+00:00",
   "dados_de": "2026-12-23T17:42:56.583945+00:00",
   "status": "ok",
   "detalhe": "4 preços em cache recebidos da Travelpayouts.",
@@ -20,7 +20,7 @@
       "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.4,
+      "score": 22.4,
       "desatualizado": false
     },
     {
@@ -38,7 +38,7 @@
       "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.4,
+      "score": 22.4,
       "desatualizado": false
     },
     {
@@ -56,7 +56,7 @@
       "desconto_pct": 22.4,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 37.4,
+      "score": 22.4,
       "desatualizado": false
     },
     {
@@ -74,7 +74,7 @@
       "desconto_pct": 21.2,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 36.2,
+      "score": 21.2,
       "desatualizado": false
     },
     {
@@ -92,7 +92,7 @@
       "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 33.1,
+      "score": 18.1,
       "desatualizado": false
     },
     {
@@ -110,7 +110,7 @@
       "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 33.1,
+      "score": 18.1,
       "desatualizado": false
     },
     {
@@ -128,7 +128,7 @@
       "desconto_pct": 18.1,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 33.1,
+      "score": 18.1,
       "desatualizado": false
     }
   ],
