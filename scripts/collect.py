@@ -69,17 +69,29 @@ def regiao(destino):
     return "resto_do_mundo"
 
 
-def fetch_travelpayouts(token, origem, moeda):
-    """Busca preços em cache saindo da origem, qualquer destino (ida e volta)."""
-    params = {
-        "origin": origem,
-        "one_way": "false",
-        "unique": "false",
-        "sorting": "price",
-        "currency": moeda,
-        "limit": "1000",
-        "page": "1",
-    }
+# Destinos consultados um a um (alem da consulta aberta "qualquer destino").
+# Cidades com codigo proprio (SAO, RIO, BHZ, POA...) entram porque o cache
+# costuma agrupar por cidade; aeroportos entram para rotas diretas.
+DESTINOS = (
+    # Brasil: capitais e cidades grandes
+    "SAO CGH GRU VCP RIO SDU GIG BHZ CNF BSB POA CWB FLN SSA REC FOR NAT "
+    "MCZ AJU JPA SLZ BEL MAO CGB CGR GYN VIX PMW THE PVH RBR MCP BVB IGU "
+    "NVT JOI CXJ LDB MGF RAO UDI BPS IOS PMW FEN "
+    # America do Sul
+    "EZE AEP COR MDZ BRC SCL LIM CUZ BOG MDE UIO GYE ASU MVD PDP LPB VVI "
+    # America do Norte e Caribe
+    "MIA MCO FLL JFK EWR BOS ORD IAD ATL DFW IAH LAX SFO LAS MEX CUN PTY "
+    "PUJ SDQ HAV "
+    # Europa e resto
+    "LIS OPO MAD BCN CDG LHR FCO MXP AMS FRA ZRH DUB DXB DOH IST JNB CPT"
+)
+DESTINOS = list(dict.fromkeys(DESTINOS.split()))
+
+# Destinos principais: consultados mes a mes (rotacao por hora).
+DESTINOS_PRINCIPAIS = "SAO CGH RIO BSB BHZ POA CWB SSA REC FOR FLN GYN CGR".split()
+
+
+def _get_json(token, params):
     url = API_URL + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(
         url,
@@ -98,32 +110,95 @@ def fetch_travelpayouts(token, origem, moeda):
     payload = json.loads(raw.decode("utf-8"))
     if not payload.get("success"):
         raise RuntimeError(f"Travelpayouts retornou erro: {payload.get('error')}")
+    return payload.get("data") or []
+
+
+def _meses_a_frente(quantidade):
+    hoje = datetime.now(timezone.utc).date().replace(day=1)
+    meses = []
+    ano, mes = hoje.year, hoje.month
+    for _ in range(quantidade):
+        meses.append(f"{ano:04d}-{mes:02d}")
+        mes += 1
+        if mes > 12:
+            mes = 1
+            ano += 1
+    return meses
+
+
+def fetch_travelpayouts(token, origem, moeda):
+    """Busca precos em cache saindo da origem.
+
+    Cobertura ampliada em camadas, para nao depender de uma consulta so:
+    1. consulta aberta (qualquer destino, qualquer data);
+    2. uma consulta por destino da lista DESTINOS;
+    3. uma consulta por mes (proximos 12 meses, qualquer destino);
+    4. destinos principais mes a mes, em rotacao: a cada hora cobre 3
+       meses diferentes, fechando os 12 meses a cada 4 horas.
+    Falha numa consulta nao derruba as outras.
+    """
+    base = {
+        "origin": origem,
+        "one_way": "false",
+        "unique": "false",
+        "sorting": "price",
+        "currency": moeda,
+        "limit": "1000",
+        "page": "1",
+    }
+    consultas = [dict(base)]
+    for destino in DESTINOS:
+        consultas.append({**base, "destination": destino})
+    meses = _meses_a_frente(12)
+    for mes in meses:
+        consultas.append({**base, "departure_at": mes})
+    hora = datetime.now(timezone.utc).hour
+    meses_rotacao = [meses[(hora * 3 + i) % 12] for i in range(3)]
+    for destino in DESTINOS_PRINCIPAIS:
+        for mes in meses_rotacao:
+            consultas.append({**base, "destination": destino, "departure_at": mes})
+
     agora = datetime.now(timezone.utc).isoformat()
     observacoes = []
-    for item in payload.get("data") or []:
-        preco = item.get("price")
-        destino = item.get("destination_airport") or item.get("destination")
-        ida = (item.get("departure_at") or "")[:10]
-        volta = (item.get("return_at") or "")[:10] or None
-        if not preco or not destino or not ida:
+    vistos = set()
+    erros = 0
+    for params in consultas:
+        try:
+            itens = _get_json(token, params)
+        except Exception:
+            erros += 1
             continue
-        link = item.get("link") or ""
-        if link.startswith("/"):
-            link = "https://www.aviasales.com" + link
-        observacoes.append(
-            {
-                "origem": origem,
-                "destino": destino,
-                "ida": ida,
-                "volta": volta,
-                "preco_brl": round(float(preco), 2),
-                "companhia": item.get("airline"),
-                "escalas": item.get("transfers"),
-                "fonte": "Travelpayouts/Aviasales (cache)",
-                "observado_em": agora,
-                "link": link or None,
-            }
-        )
+        for item in itens:
+            preco = item.get("price")
+            destino = item.get("destination_airport") or item.get("destination")
+            ida = (item.get("departure_at") or "")[:10]
+            volta = (item.get("return_at") or "")[:10] or None
+            if not preco or not destino or not ida:
+                continue
+            chave = (destino, ida, volta, round(float(preco), 2))
+            if chave in vistos:
+                continue
+            vistos.add(chave)
+            link = item.get("link") or ""
+            if link.startswith("/"):
+                link = "https://www.aviasales.com" + link
+            observacoes.append(
+                {
+                    "origem": origem,
+                    "destino": destino,
+                    "ida": ida,
+                    "volta": volta,
+                    "preco_brl": round(float(preco), 2),
+                    "companhia": item.get("airline"),
+                    "escalas": item.get("transfers"),
+                    "fonte": "Travelpayouts/Aviasales (cache)",
+                    "observado_em": agora,
+                    "link": link or None,
+                }
+            )
+    if erros == len(consultas):
+        raise RuntimeError("todas as consultas a Travelpayouts falharam")
+    print(f"consultas={len(consultas)} erros={erros}")
     return observacoes
 
 
