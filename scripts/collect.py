@@ -138,9 +138,9 @@ def fetch_travelpayouts(token, origem, moeda):
     3. uma consulta por mes (proximos 12 meses, qualquer destino);
     4. destinos com voo direto de PPB mes a mes, todos os 12 meses,
        em toda coleta (para montar a media de cada rota direta rapido);
-    5. TODOS os destinos mes a mes em rotacao: a cada hora, 2 meses
-       diferentes para os 98 destinos, fechando o ano todo a cada
-       6 horas. Somando as camadas: ~400 consultas por coleta.
+    5. TODOS os destinos x TODOS os 12 meses, em toda coleta
+       (98 x 12 = 1.176 consultas), com 8 consultas em paralelo.
+       Somando as camadas: ~1.300 consultas por coleta.
     Falha numa consulta nao derruba as outras.
     """
     base = {
@@ -161,20 +161,26 @@ def fetch_travelpayouts(token, origem, moeda):
     for destino in DESTINOS_DIRETOS:
         for mes in meses:
             consultas.append({**base, "destination": destino, "departure_at": mes})
-    hora = datetime.now(timezone.utc).hour
-    meses_rotacao = [meses[(hora % 6) * 2], meses[(hora % 6) * 2 + 1]]
     for destino in DESTINOS:
-        for mes in meses_rotacao:
+        for mes in meses:
             consultas.append({**base, "destination": destino, "departure_at": mes})
 
     agora = datetime.now(timezone.utc).isoformat()
     observacoes = []
     vistos = set()
     erros = 0
-    for params in consultas:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _consultar(params):
         try:
-            itens = _get_json(token, params)
+            return _get_json(token, params)
         except Exception:
+            return None
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        resultados = list(pool.map(_consultar, consultas))
+    for itens in resultados:
+        if itens is None:
             erros += 1
             continue
         for item in itens:
