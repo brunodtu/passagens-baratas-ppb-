@@ -359,6 +359,54 @@
       "fonte": "Travelpayouts/Aviasales (cache)",
       "observado_em": "2026-12-23T19:38:18.295350+00:00",
       "link": "https://www.aviasales.com/search/PPB1803SDU22031?t=AD18053484001805361300000215PPBVCPSDU18057141001805729100000250SDUCGHPPB_3c206df99bddca413d3e79a751f5135a_17233&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=0e8h7VwWjESoU0lYc9mGAA&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1176"
+    },
+    {
+      "origem": "PPB",
+      "destino": "CGH",
+      "ida": "2027-07-04",
+      "volta": "2027-07-21",
+      "preco_brl": 841.0,
+      "companhia": "G3",
+      "escalas": 0,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-24T00:29:59.283185+00:00",
+      "link": "https://www.aviasales.com/search/PPB0407SAO21071?t=G318147033001814707500000070PPBCGH18161790001816183500000075CGHPPB_cf2d5a3ea42d0f059c350513aa509d82_12329&search_date=19122026&expected_price_uuid=01a28ed0-7682-8040-2424-3d33c9acd254&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=s3WGS1ECmmDSkLnWUsu1vQ&expected_price_source=share&expected_price_currency=brl&expected_price=841"
+    },
+    {
+      "origem": "PPB",
+      "destino": "GIG",
+      "ida": "2027-03-18",
+      "volta": "2027-03-22",
+      "preco_brl": 980.0,
+      "companhia": "AD",
+      "escalas": 1,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-24T00:29:59.283185+00:00",
+      "link": "https://www.aviasales.com/search/PPB1803RIO22031?t=AD18053832001805400000000280PPBVCPGIG18056952001805729100000565GIGCGHPPB_05f0c3c9648997a23282bd8fdfa2c55e_14378&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=FTkYtwZ0yaI-ohHyhRb3CQ&expected_price_source=share&expected_price_currency=brl&expected_price=980"
+    },
+    {
+      "origem": "PPB",
+      "destino": "VCP",
+      "ida": "2027-07-04",
+      "volta": "2027-07-21",
+      "preco_brl": 1589.0,
+      "companhia": "AD",
+      "escalas": 0,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-24T00:29:59.283185+00:00",
+      "link": "https://www.aviasales.com/search/PPB0407VCP21071?t=AD18146796001814684700000085PPBVCP18162099001816215300000090VCPPPB_4123f6351a711d673d386bfbd5afdc40_23294&search_date=19122026&expected_price_uuid=01a28ed0-7682-8040-2424-3d33c9acd254&static_fare_key=TY%7CP0%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=4ehd307kyokoZQ3rmYP_yQ&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1589"
+    },
+    {
+      "origem": "PPB",
+      "destino": "SDU",
+      "ida": "2027-03-18",
+      "volta": "2027-03-22",
+      "preco_brl": 1175.0,
+      "companhia": "AD",
+      "escalas": 1,
+      "fonte": "Travelpayouts/Aviasales (cache)",
+      "observado_em": "2026-12-24T00:29:59.283185+00:00",
+      "link": "https://www.aviasales.com/search/PPB1803SDU22031?t=AD18053484001805361300000215PPBVCPSDU18057141001805729100000250SDUCGHPPB_3c206df99bddca413d3e79a751f5135a_17233&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=0e8h7VwWjESoU0lYc9mGAA&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1175"
     }
   ]
 }
