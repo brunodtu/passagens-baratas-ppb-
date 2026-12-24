@@ -53,3 +53,30 @@ footer { color: #7d8590; font-size: .85rem; margin-top: 26px; }
 section.rota-secao { margin-top: 30px; }
 section.rota-secao h2 { font-size: 1.3rem; margin: 0 0 12px; }
 .secao-lista { display: grid; gap: 14px; }
+
+#btn-menu {
+  position: fixed; top: 14px; left: 14px; z-index: 30;
+  width: 46px; height: 46px; font-size: 1.4rem; cursor: pointer;
+  background: #161b22; color: #e6edf3; border: 1px solid #30363d;
+  border-radius: 12px;
+}
+#fundo-menu {
+  position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.55);
+}
+#menu-lateral {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 40;
+  width: min(300px, 84vw); background: #11161d;
+  border-right: 1px solid #30363d; padding: 18px;
+  overflow-y: auto; box-shadow: 8px 0 24px rgba(0,0,0,.45);
+}
+#menu-lateral h2 { font-size: 1.1rem; margin: 4px 0 14px; }
+#btn-fechar {
+  float: right; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer;
+  background: transparent; color: #e6edf3; border: 1px solid #30363d;
+  border-radius: 10px;
+}
+.menu { flex-direction: column; margin: 0; }
+.menu a { display: block; border-radius: 12px; padding: 13px 14px; }
+.menu a.ativa { border-color: #3fb950; color: #3fb950; }
+header { padding-left: 56px; }
+@media (max-width: 560px) { header { padding-left: 52px; } }

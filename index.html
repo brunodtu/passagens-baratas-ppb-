@@ -18,14 +18,20 @@
 </script>
 </head>
 <body>
+<button id="btn-menu" aria-label="Abrir menu de destinos" aria-expanded="false">☰</button>
+<div id="fundo-menu" hidden></div>
+<aside id="menu-lateral" aria-label="Destinos diretos" hidden>
+  <button id="btn-fechar" aria-label="Fechar menu">✕</button>
+  <h2>Destinos diretos</h2>
+  <nav id="menu"></nav>
+</aside>
 <header>
   <h1>✈️ Passagens baratas saindo de PPB</h1>
-  <p class="sub">Só voos diretos saindo de Presidente Prudente, uma seção por destino.
+  <p class="sub">Só voos diretos saindo de Presidente Prudente, uma página por destino, no menu ☰.
   Só aparecem preços abaixo da média da rota, do maior desconto para o menor.</p>
   <p id="status" class="status">Carregando…</p>
 </header>
 <main aria-live="polite">
-  <nav id="menu" class="menu"></nav>
   <div id="secoes"></div>
 </main>
 <footer>
