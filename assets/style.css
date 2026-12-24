@@ -118,3 +118,6 @@ header, main, footer { max-width: 1600px; }
 #menu a { color: #e6edf3; text-decoration: none; }
 #menu a { color: #ffffff; font-weight: 700; text-decoration: none; }
 #menu a.ativa { color: #3fb950; }
+@media (min-width: 1500px) {
+  .secao-lista { grid-template-columns: 1fr 1fr 1fr; }
+}
