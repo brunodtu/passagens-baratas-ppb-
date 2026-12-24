@@ -80,3 +80,5 @@ section.rota-secao h2 { font-size: 1.3rem; margin: 0 0 12px; }
 .menu a.ativa { border-color: #3fb950; color: #3fb950; }
 header { padding-left: 56px; }
 @media (max-width: 560px) { header { padding-left: 52px; } }
+#menu { display: flex; flex-direction: column; gap: 8px; }
+#menu a { display: block; }
