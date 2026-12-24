@@ -1,5 +1,10 @@
 "use strict";
 
+const ROTAS_DIRETAS = [
+  ["CGH", "Congonhas (São Paulo)"], ["VCP", "Campinas (Viracopos)"],
+  ["BPS", "Porto Seguro"], ["NAT", "Natal"], ["MCZ", "Maceió"],
+  ["JPA", "João Pessoa"], ["REC", "Recife"], ["GRU", "Guarulhos (São Paulo)"]
+];
 const NOMES = {
   CGH: "São Paulo (Congonhas)", GRU: "São Paulo (Guarulhos)",
   VCP: "Campinas", SDU: "Rio (Santos Dumont)", GIG: "Rio (Galeão)",
@@ -25,7 +30,6 @@ const dataHoraBR = iso => new Date(iso).toLocaleString("pt-BR", {
 
 async function main() {
   const statusEl = document.getElementById("status");
-  const lista = document.getElementById("lista");
   let dados;
   try {
     const resp = await fetch("data/deals.json", { cache: "no-store" });
@@ -64,16 +68,25 @@ async function main() {
     </article>`;
   };
 
-  const ops = dados.oportunidades || [];
-  lista.innerHTML = ops.length
-    ? ops.map(o => card(o, true)).join("")
-    : `<p class="vazio">Nenhuma oportunidade de verdade no momento.
-      Quando aparecer uma tarifa bem abaixo do normal, ela entra aqui.</p>`;
+  const abaixo = (dados.recentes || [])
+    .filter(o => ROTAS_DIRETAS.some(([cod]) => cod === o.destino))
+    .sort((a, b) => (b.desconto_pct || 0) - (a.desconto_pct || 0));
 
-  const recentes = dados.recentes || [];
-  document.getElementById("recentes").innerHTML = recentes.length
-    ? recentes.map(o => card(o, true)).join("")
-    : `<p class="vazio">Nenhum preço encontrado na última coleta.</p>`;
+  document.getElementById("menu").innerHTML = ROTAS_DIRETAS
+    .map(([cod, nome]) => `<a href="#rota-${cod}">PPB → ${nome.split(" (")[0]}</a>`)
+    .join("");
+
+  document.getElementById("secoes").innerHTML = ROTAS_DIRETAS.map(([cod, nome]) => {
+    const daRota = abaixo.filter(o => o.destino === cod);
+    const corpo = daRota.length
+      ? daRota.map(o => card(o, true)).join("")
+      : `<p class="vazio">Nenhum preço abaixo da média nesta rota ainda.
+         A coleta de hora em hora segue procurando.</p>`;
+    return `<section class="rota-secao" id="rota-${cod}">
+      <h2>✈️ Presidente Prudente → ${nome} (${cod})</h2>
+      <div class="secao-lista">${corpo}</div>
+    </section>`;
+  }).join("");
 }
 
 main();

@@ -148,27 +148,25 @@ def fetch_travelpayouts(token, origem, moeda):
     base = {
         "origin": origem,
         "one_way": "false",
+        "direct": "true",
         "unique": "false",
         "sorting": "price",
         "currency": moeda,
         "limit": "1000",
         "page": "1",
     }
-    consultas = [dict(base)]
-    for destino in DESTINOS:
-        consultas.append({**base, "destination": destino})
-    meses = _meses_a_frente(12)
-    for mes in meses:
-        consultas.append({**base, "departure_at": mes})
+    # So destinos com voo direto de PPB (pedido do Bruno em 24/12/2026):
+    # cada destino direto x 12 meses de ida x volta no mesmo mes ou no
+    # mes seguinte, mais a consulta aberta de cada destino.
+    consultas = []
+    meses = _meses_a_frente(13)
     for destino in DESTINOS_DIRETOS:
-        for mes in meses:
-            consultas.append({**base, "destination": destino, "departure_at": mes})
-    hora = datetime.now(timezone.utc).hour
-    meses_rotacao = [meses[(hora % 3) * 4 + i] for i in range(4)]
-    for destino in DESTINOS:
-        for mes in meses_rotacao:
-            consultas.append({**base, "destination": destino, "departure_at": mes})
-
+        consultas.append({**base, "destination": destino})
+        for i in range(12):
+            consultas.append({**base, "destination": destino,
+                              "departure_at": meses[i], "return_at": meses[i]})
+            consultas.append({**base, "destination": destino,
+                              "departure_at": meses[i], "return_at": meses[i + 1]})
     agora = datetime.now(timezone.utc).isoformat()
     observacoes = []
     vistos = set()
@@ -269,6 +267,8 @@ def avaliar(history, config, agora):
 
     oportunidades = []
     for o in candidatas.values():
+        if o["destino"] not in DESTINOS_DIRETOS:
+            continue
         rota_obs = por_rota[(o["origem"], o["destino"])]
         baseline_precos = [x["preco_brl"] for x in rota_obs if x is not o]
         mediana = (
@@ -346,7 +346,8 @@ def main():
         history = merge_history(history, novas)
         save_json(HISTORY_PATH, history)
 
-    oportunidades = avaliar(history, config, agora)
+    oportunidades = [o for o in avaliar(history, config, agora)
+                     if o["destino"] in DESTINOS_DIRETOS]
     # So precos abaixo da media da rota (mediana do historico, minimo de
     # 3 observacoes) ou abaixo do teto da regiao. Nada acima da media
     # aparece no site.
@@ -360,6 +361,8 @@ def main():
             candidatas[chave] = o
     recentes = []
     for o in candidatas.values():
+        if o["destino"] not in DESTINOS_DIRETOS:
+            continue
         rota_obs = por_rota[(o["origem"], o["destino"])]
         baseline = [x["preco_brl"] for x in rota_obs if x is not o]
         mediana = statistics.median(baseline) if len(baseline) >= 3 else None
