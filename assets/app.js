@@ -33,10 +33,40 @@ const hojeISO = () => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
+// Deep link do Google Flights pelo parametro `tfs` (protobuf em base64url).
+// O antigo `q=Voos de ...` nao preenchia destino e datas de forma confiavel.
+const _varint = n => {
+  const out = [];
+  while (n > 0x7f) { out.push((n & 0x7f) | 0x80); n = Math.floor(n / 128); }
+  out.push(n);
+  return out;
+};
+const _campoInt = (campo, valor) => [..._varint(campo << 3), ..._varint(valor)];
+const _campoBytes = (campo, dados) => {
+  const d = typeof dados === "string" ? Array.from(new TextEncoder().encode(dados)) : dados;
+  return [..._varint((campo << 3) | 2), ..._varint(d.length), ...d];
+};
+const _pernaVoo = (data, origem, destino) => [
+  ..._campoBytes(2, data),
+  ..._campoBytes(13, _campoBytes(2, origem)),
+  ..._campoBytes(14, _campoBytes(2, destino))
+];
 const googleFlightsLink = (origem, destino, ida, volta) => {
-  let q = `Voos de ${origem} para ${destino} ${ida}`;
-  if (volta) q += ` volta ${volta}`;
-  return "https://www.google.com/travel/flights?q=" + encodeURIComponent(q);
+  const pernas = [_pernaVoo(ida, origem, destino)];
+  if (volta) pernas.push(_pernaVoo(volta, destino, origem));
+  const bytes = [
+    ..._campoInt(1, 28),
+    ..._campoInt(2, 2),
+    ...pernas.flatMap(p => _campoBytes(3, p)),
+    ..._campoInt(8, 1),              // 1 adulto
+    ..._campoInt(9, 1),              // economica
+    ..._campoInt(14, 1),
+    ..._campoInt(19, volta ? 1 : 2)  // 1 = ida e volta, 2 = so ida
+  ];
+  let bin = "";
+  bytes.forEach(b => { bin += String.fromCharCode(b); });
+  const tfs = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `https://www.google.com/travel/flights/search?tfs=${tfs}&hl=pt-BR&gl=BR&curr=BRL`;
 };
 const skyscannerLink = (origem, destino, ida, volta) => {
   const d = iso => iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10);
