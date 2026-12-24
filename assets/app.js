@@ -70,10 +70,19 @@ const googleFlightsLink = (origem, destino, ida, volta) => {
 };
 const skyscannerLink = (origem, destino, ida, volta) => {
   const d = iso => iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10);
+  const trechoVolta = volta ? `${d(volta)}/` : "";
+  const idaEVolta = volta ? "&rtn=1" : "";
   return `https://www.skyscanner.com.br/transport/flights/${origem.toLowerCase()}/` +
-    `${destino.toLowerCase()}/${d(ida)}/${d(volta)}/` +
-    `?adults=1&cabinclass=economy&preferdirects=true&rtn=1`;
+    `${destino.toLowerCase()}/${d(ida)}/${trechoVolta}` +
+    `?adults=1&cabinclass=economy&preferdirects=true${idaEVolta}`;
 };
+const botoesAoVivo = (origem, destino, ida, volta) =>
+  `<div class="botoes-live">` +
+  `<a class="botao" href="${googleFlightsLink(origem, destino, ida, volta)}" ` +
+  `target="_blank" rel="noopener">Ver preço ao vivo no Google Flights</a>` +
+  `<a class="botao skyscanner" href="${skyscannerLink(origem, destino, ida, volta)}" ` +
+  `target="_blank" rel="noopener">Ver preço ao vivo no Skyscanner</a>` +
+  `</div>`;
 
 
 // Menu lateral (hamburger): registrado ja, antes de buscar os dados.
@@ -210,11 +219,11 @@ async function main() {
           <div class="rota">${o.origem} → ${destino}${stale}</div>
           <div class="datas">${dataBR(o.ida)}${o.volta ? ` → volta ${dataBR(o.volta)}` : " (só ida)"}${escalas ? ` · ${escalas}` : ""}${o.companhia ? ` · ${o.companhia}` : ""}</div>
           <div class="meta">Fonte: ${o.fonte} · visto em ${dataHoraBR(o.observado_em)}</div>
+          ${botoesAoVivo(o.origem, o.destino, o.ida, o.volta)}
         </div>
         <div class="preco">
           <div class="valor">${brl(o.preco_brl)}</div>
           ${desconto}
-          <a class="botao" href="${o.link}" target="_blank" rel="noopener">Ver / comprar</a>
         </div>
       </article>`;
     };
@@ -227,18 +236,11 @@ async function main() {
     const achados = new Map();
     abaixo.forEach(o => achados.set(`${o.destino}|${o.ida}|${o.volta}`, o));
 
-    const botaoGoogle = (cod, periodo) =>
-      `<a class="botao" href="${googleFlightsLink("PPB", cod, periodo.ida, periodo.volta)}" ` +
-      `target="_blank" rel="noopener">Ver preço ao vivo no Google Flights</a>`;
-    const botaoSkyscanner = (cod, periodo) =>
-      `<a class="botao skyscanner" href="${skyscannerLink("PPB", cod, periodo.ida, periodo.volta)}" ` +
-      `target="_blank" rel="noopener">Ver preço ao vivo no Skyscanner</a>`;
-
     // Card fixo para cada periodo pesquisado, em todas as rotas diretas.
     // Quando a API acha uma tarifa que passa no filtro, o card vira card de preco.
     const cardPeriodo = (cod, nome, periodo, o) => {
       const destino = NOMES[cod] ? `${NOMES[cod]} (${cod})` : cod;
-      const botoes = `<div class="botoes-live">${botaoGoogle(cod, periodo)}${botaoSkyscanner(cod, periodo)}</div>`;
+      const botoes = botoesAoVivo("PPB", cod, periodo.ida, periodo.volta);
       if (!o) {
         return `<article class="card card-periodo sem-preco">
           <div>
