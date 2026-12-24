@@ -33,6 +33,17 @@ const hojeISO = () => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
+const googleFlightsLink = (origem, destino, ida, volta) => {
+  let q = `Voos de ${origem} para ${destino} ${ida}`;
+  if (volta) q += ` volta ${volta}`;
+  return "https://www.google.com/travel/flights?q=" + encodeURIComponent(q);
+};
+const skyscannerLink = (origem, destino, ida, volta) => {
+  const d = iso => iso.slice(2, 4) + iso.slice(5, 7) + iso.slice(8, 10);
+  return `https://www.skyscanner.com.br/transport/flights/${origem.toLowerCase()}/` +
+    `${destino.toLowerCase()}/${d(ida)}/${d(volta)}/` +
+    `?adults=1&cabinclass=economy&preferdirects=true&rtn=1`;
+};
 
 
 // Menu lateral (hamburger): registrado ja, antes de buscar os dados.
@@ -145,6 +156,7 @@ async function main() {
   window.addEventListener("hashchange", aplicarHash);
 
   let ultimoDeals = "";
+  let ultimoDealsObj = null;
   let ultimoQueries = "";
   let primeiraCarga = true;
 
@@ -181,21 +193,71 @@ async function main() {
       .filter(o => ROTAS_DIRETAS.some(([cod]) => cod === o.destino))
       .sort((a, b) => (b.desconto_pct || 0) - (a.desconto_pct || 0));
 
+    const periodos = estadoPeriodos.periodos || [];
+    const achados = new Map();
+    abaixo.forEach(o => achados.set(`${o.destino}|${o.ida}|${o.volta}`, o));
+
+    const botaoGoogle = (cod, periodo) =>
+      `<a class="botao" href="${googleFlightsLink("PPB", cod, periodo.ida, periodo.volta)}" ` +
+      `target="_blank" rel="noopener">Ver preço ao vivo no Google Flights</a>`;
+    const botaoSkyscanner = (cod, periodo) =>
+      `<a class="botao skyscanner" href="${skyscannerLink("PPB", cod, periodo.ida, periodo.volta)}" ` +
+      `target="_blank" rel="noopener">Ver preço ao vivo no Skyscanner</a>`;
+
+    // Card fixo para cada periodo pesquisado, em todas as rotas diretas.
+    // Quando a API acha uma tarifa que passa no filtro, o card vira card de preco.
+    const cardPeriodo = (cod, nome, periodo, o) => {
+      const destino = NOMES[cod] ? `${NOMES[cod]} (${cod})` : cod;
+      const botoes = `<div class="botoes-live">${botaoGoogle(cod, periodo)}${botaoSkyscanner(cod, periodo)}</div>`;
+      if (!o) {
+        return `<article class="card card-periodo sem-preco">
+          <div>
+            <div class="rota">PPB → ${destino} <span class="badge periodo">período pesquisado</span></div>
+            <div class="datas">${dataBR(periodo.ida)} → volta ${dataBR(periodo.volta)} · direto</div>
+            <div class="meta">Ainda sem preço abaixo da média para este período — a coleta automática segue procurando. Consulte ao vivo:</div>
+            ${botoes}
+          </div>
+        </article>`;
+      }
+      const stale = o.desatualizado ? ` <span class="badge stale">preço antigo — confira</span>` : "";
+      const desconto = o.desconto_pct != null
+        ? `<div class="desconto">${String(o.desconto_pct).replace(".", ",")}% abaixo do normal da rota${o.mediana_rota_brl ? ` (mediana ${brl(o.mediana_rota_brl)})` : ""}</div>`
+        : `<div class="desconto">Abaixo do teto da região (${brl(o.teto_regiao_brl)})</div>`;
+      return `<article class="card card-periodo">
+        <div>
+          <div class="rota">PPB → ${destino}${stale}</div>
+          <div class="datas">${dataBR(periodo.ida)} → volta ${dataBR(periodo.volta)} · direto${o.companhia ? ` · ${o.companhia}` : ""}</div>
+          <div class="meta">Fonte: ${o.fonte} · visto em ${dataHoraBR(o.observado_em)}</div>
+          ${botoes}
+        </div>
+        <div class="preco">
+          <div class="valor">${brl(o.preco_brl)}</div>
+          ${desconto}
+        </div>
+      </article>`;
+    };
+
     document.getElementById("menu").innerHTML = ROTAS_DIRETAS
       .map(([cod, nome]) => {
-        const qtd = abaixo.filter(o => o.destino === cod).length;
+        const qtd = abaixo.filter(o => o.destino === cod).length +
+          periodos.filter(p => !achados.has(`${cod}|${p.ida}|${p.volta}`)).length;
         return `<a href="#${cod}" data-rota="${cod}">PPB → ${nome.split(" (")[0]}${qtd ? ` (${qtd})` : ""}</a>`;
       }).join("");
 
     document.getElementById("secoes").innerHTML = ROTAS_DIRETAS.map(([cod, nome]) => {
       const daRota = abaixo.filter(o => o.destino === cod);
-      const corpo = daRota.length
-        ? daRota.map(o => card(o, true)).join("")
-        : `<p class="vazio">Nenhum preço abaixo da média nesta rota ainda.
+      const chavesPeriodos = new Set(periodos.map(p => `${cod}|${p.ida}|${p.volta}`));
+      const cardsPeriodos = periodos.map(p =>
+        cardPeriodo(cod, nome, p, achados.get(`${cod}|${p.ida}|${p.volta}`) || null)).join("");
+      const outros = daRota
+        .filter(o => !chavesPeriodos.has(`${o.destino}|${o.ida}|${o.volta}`))
+        .map(o => card(o, true)).join("");
+      const corpo = cardsPeriodos + outros;
+      const conteudo = corpo || `<p class="vazio">Nenhum preço abaixo da média nesta rota ainda.
            A coleta de hora em hora segue procurando.</p>`;
       return `<section class="rota-secao" id="rota-${cod}" hidden>
         <h2>✈️ Presidente Prudente → ${nome} (${cod})</h2>
-        <div class="secao-lista">${corpo}</div>
+        <div class="secao-lista">${conteudo}</div>
       </section>`;
     }).join("");
 
@@ -233,17 +295,23 @@ async function main() {
     primeiraCarga = false;
 
     const txtDeals = JSON.stringify(deals);
-    if (txtDeals !== ultimoDeals) {
+    const mudouDeals = txtDeals !== ultimoDeals;
+    let mudouQueries = false;
+    if (mudouDeals) {
       ultimoDeals = txtDeals;
-      renderDeals(deals);
+      ultimoDealsObj = deals;
     }
     if (queries) {
       const txtQueries = JSON.stringify(queries);
       if (txtQueries !== ultimoQueries) {
         ultimoQueries = txtQueries;
         estadoPeriodos = queries;
+        mudouQueries = true;
         renderPeriodos();
       }
+    }
+    if (mudouDeals || (mudouQueries && ultimoDealsObj)) {
+      renderDeals(ultimoDealsObj || deals);
     }
   };
 

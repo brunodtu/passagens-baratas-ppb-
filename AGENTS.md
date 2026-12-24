@@ -64,7 +64,7 @@ Formulário de período (só o dono salva)
 | Arquivo | Papel |
 |---|---|
 | `index.html` | Página única; botão ☰, menu lateral, seções por destino; snippet público de verificação do Travelpayouts Drive no `<head>` |
-| `assets/app.js` | Busca `data/deals.json`, monta menu e cards, troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
+| `assets/app.js` | Busca `data/deals.json` e `data/queries.json`, monta menu, formulário de período, cards fixos por período×rota (com botões "Ver preço ao vivo no Google Flights/Skyscanner" quando ainda sem preço) e troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
 | `assets/style.css` | Tema escuro, grid responsivo (1/2/3 colunas), menu lateral |
 | `scripts/collect.py` | Coletor + algoritmo (detalhes abaixo) |
 | `config.json` | Origem, moeda, desconto mínimo, tetos por região, stale |
@@ -163,6 +163,12 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
 - Períodos salvos (`data/queries.json`) começam vazios; a home já tem o
   formulário ida/volta e a lista, e a coleta passou a usar os períodos
   salvos (8 consultas abertas + 8 por período).
+- Cada período salvo gera um card em **todas as rotas diretas** (8 cards por
+  período). Sem preço qualificado, o card mostra os botões de deep link
+  "Ver preço ao vivo no Google Flights" e "Ver preço ao vivo no Skyscanner";
+  quando a coleta acha tarifa que passa no filtro, o mesmo card passa a
+  exibir preço/desconto (o site recarrega os dados a cada 60 s).
+- Períodos salvos em 24/12/2026: 07/03→14/03/2027 e 12/03→19/03/2027.
 - Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
   Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
 - Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta

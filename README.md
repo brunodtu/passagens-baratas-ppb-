@@ -20,6 +20,10 @@ da própria rota.
   estático, a confirmação abre uma issue no GitHub e só o dono do
   repositório consegue salvar. No limite (padrão 10 períodos), o período mais
   antigo é substituído — o site avisa antes.
+- Cada período salvo aparece como card em todas as rotas diretas, com botões
+  para consultar o preço ao vivo no Google Flights e no Skyscanner. Quando a
+  coleta encontra uma tarifa abaixo da média (ou dentro do teto), o card é
+  atualizado com o preço.
 - Uma tarifa vira oportunidade se estiver **25% ou mais abaixo da mediana**
   ou abaixo do teto absoluto da região (Brasil R$ 550, América do Sul
   R$ 1.200, resto do mundo R$ 2.500 — ajuste em `config.json`).

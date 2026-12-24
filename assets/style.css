@@ -148,3 +148,12 @@ header, main, footer { max-width: 1600px; }
 #periodos-info .periodos-titulo { margin: 0 0 6px; color: #c9d1d9; font-weight: 600; }
 #lista-periodos { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
 #lista-periodos .vazio-periodos { list-style: none; margin-left: -18px; }
+
+/* Cards dos periodos pesquisados + botoes ao vivo */
+.badge.periodo { background: #1f6feb; color: #fff; }
+.botoes-live { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.botoes-live a.botao { margin-top: 0; font-size: .88rem; padding: 8px 13px; }
+a.botao.skyscanner { background: #0770e3; }
+a.botao.skyscanner:hover { background: #0b86ff; }
+.card-periodo.sem-preco { border-style: dashed; }
+.card-periodo.sem-preco .meta { margin-top: 4px; }
