@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-24T00:29:59.282764+00:00",
+  "gerado_em": "2026-12-24T07:30:09.308766+00:00",
   "dados_de": "2026-12-24T00:29:59.283185+00:00",
   "status": "ok",
-  "detalhe": "4 preços em cache recebidos da Travelpayouts (1383 consultas, 732 erros).",
+  "detalhe": "4 preços em cache recebidos da Travelpayouts (1383 consultas, 783 erros).",
   "origem": "PPB",
   "oportunidades": [
     {
@@ -21,7 +21,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 22.7,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -39,7 +39,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 22.7,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -57,7 +57,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 22.7,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -75,7 +75,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 21.5,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -93,7 +93,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 18.3,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -111,7 +111,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 18.3,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -129,7 +129,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 18.3,
-      "desatualizado": false
+      "desatualizado": true
     }
   ],
   "recentes": [
@@ -147,7 +147,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 22.7,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -163,7 +163,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 22.7,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -179,7 +179,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 22.7,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -195,7 +195,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 21.5,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -211,7 +211,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 18.3,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -227,7 +227,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 18.3,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -243,7 +243,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 18.3,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -259,7 +259,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 17.1,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -275,7 +275,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 1.4,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -291,7 +291,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 1.4,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -307,7 +307,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 1.4,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -323,7 +323,7 @@
       "mediana_rota_brl": 666,
       "desconto_pct": 0.6,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
