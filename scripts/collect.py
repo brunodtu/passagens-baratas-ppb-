@@ -163,7 +163,6 @@ def fetch_travelpayouts(token, origem, moeda):
         for mes in meses:
             consultas.append({**base, "destination": destino, "departure_at": mes})
     hora = datetime.now(timezone.utc).hour
-    meses_rotacao = [meses[(hora % 3) * 4 + i] for i in range(8)]
     meses_rotacao = [meses[((hora % 3) * 4 + i) % 12] for i in range(8)]
     for destino in DESTINOS:
         for mes in meses_rotacao:
