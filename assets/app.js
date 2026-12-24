@@ -28,6 +28,25 @@ const dataHoraBR = iso => new Date(iso).toLocaleString("pt-BR", {
   day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
 });
 
+
+// Menu lateral (hamburger): registrado ja, antes de buscar os dados.
+(function () {
+  const lateral = document.getElementById("menu-lateral");
+  const fundo = document.getElementById("fundo-menu");
+  const btnMenu = document.getElementById("btn-menu");
+  const abrir = () => { lateral.hidden = false; fundo.hidden = false;
+    btnMenu.setAttribute("aria-expanded", "true"); };
+  const fechar = () => { lateral.hidden = true; fundo.hidden = true;
+    btnMenu.setAttribute("aria-expanded", "false"); };
+  btnMenu.addEventListener("click", abrir);
+  document.getElementById("btn-fechar").addEventListener("click", fechar);
+  fundo.addEventListener("click", fechar);
+  document.getElementById("menu").addEventListener("click", e => {
+    if (e.target.closest("a")) fechar();
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+})();
+
 async function main() {
   const statusEl = document.getElementById("status");
   let dados;
@@ -104,20 +123,6 @@ async function main() {
   window.addEventListener("hashchange", daHash);
   daHash();
 
-  // Menu lateral (hamburger).
-  const lateral = document.getElementById("menu-lateral");
-  const fundo = document.getElementById("fundo-menu");
-  const btnMenu = document.getElementById("btn-menu");
-  const abrir = () => { lateral.hidden = false; fundo.hidden = false;
-    btnMenu.setAttribute("aria-expanded", "true"); };
-  const fechar = () => { lateral.hidden = true; fundo.hidden = true;
-    btnMenu.setAttribute("aria-expanded", "false"); };
-  btnMenu.addEventListener("click", abrir);
-  document.getElementById("btn-fechar").addEventListener("click", fechar);
-  fundo.addEventListener("click", fechar);
-  document.querySelectorAll("#menu a").forEach(a =>
-    a.addEventListener("click", fechar));
-  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
 }
 
 main();
