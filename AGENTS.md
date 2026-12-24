@@ -1,0 +1,153 @@
+# AGENTS.md — Passagens baratas saindo de PPB
+
+Documento de estrutura e estado do projeto, para qualquer agente (ou humano)
+continuar o trabalho sem precisar redescobrir o que já foi feito.
+Atualizado em 24/12/2026.
+
+## O que é
+
+Site que mostra só passagens realmente baratas saindo de Presidente Prudente
+(PPB), coletando preços automaticamente de hora em hora, **sem custo de
+operação em tokens de IA**: quem roda é o GitHub Actions, não um agente.
+
+- Site: https://brunodtu.github.io/passagens-baratas-ppb-/
+- Encurtadores: https://is.gd/buscappb e https://v.gd/buscappb
+- Repositório: `brunodtu/passagens-baratas-ppb-` (público; atenção ao hífen
+  no final do nome)
+- Hospedagem: GitHub Pages, publicado pelo workflow a cada coleta
+- Dono: Bruno (Presidente Prudente/SP). Comunicação em pt-BR, curta e direta.
+
+## Regras do produto (definidas pelo Bruno — não mudar sem ele pedir)
+
+1. **Só voos diretos de PPB.** Nada de conexão, nada de Rio de Janeiro.
+   Destinos diretos: `CGH VCP BPS NAT MCZ JPA REC GRU`
+   (Congonhas/Gol; Campinas, Porto Seguro, Natal/Azul regulares;
+   Maceió alta temporada; João Pessoa, Recife e Guarulhos sazonais).
+2. **Só aparece preço abaixo da média (mediana) da rota** ou abaixo do teto
+   absoluto da região (Brasil R$ 550). Preço acima da média nunca aparece.
+3. **Ranking pelo maior desconto percentual, independente do valor.**
+   Ex.: Porto Seguro com 40% off a R$ 900 vem antes de Congonhas com 22% a
+   R$ 515.
+4. **Menu lateral (☰)** com uma "página" por destino direto: clicar troca a
+   seção exibida (só uma por vez), sem página longa. Links do menu em
+   negrito branco, sem sublinhado; destino aberto em verde. Hash na URL
+   guarda o destino (`#CGH`, `#MCZ`...).
+5. Visual escuro estilo cards; desktop largo com **3 cards por linha**,
+   telas médias 2, celular 1.
+6. Nunca inventar tarifa. Preço antigo é marcado "preço antigo — confira".
+7. Pedir confirmação do Bruno antes de ações que criem/alterem/apaguem/
+   publiquem; consultas e propostas podem ir antes.
+
+## Arquitetura
+
+```
+GitHub Actions (cron de hora em hora, minuto 17 UTC + push na main)
+  └─ scripts/collect.py
+       ├─ Travelpayouts/Aviasales (cache) — 200 consultas/coleta
+       ├─ SerpApi/Google Flights (ao vivo) — 8 buscas/dia, se houver chave
+       ├─ atualiza data/history.json (histórico de observações)
+       ├─ aplica o algoritmo → data/deals.json
+       └─ commita os dados de volta no repo e publica no GitHub Pages
+Navegador do visitante
+  └─ index.html + assets/app.js lê data/deals.json e monta menu/seções
+```
+
+### Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `index.html` | Página única; botão ☰, menu lateral, seções por destino; snippet público de verificação do Travelpayouts Drive no `<head>` |
+| `assets/app.js` | Busca `data/deals.json`, monta menu e cards, troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
+| `assets/style.css` | Tema escuro, grid responsivo (1/2/3 colunas), menu lateral |
+| `scripts/collect.py` | Coletor + algoritmo (detalhes abaixo) |
+| `config.json` | Origem, moeda, desconto mínimo, tetos por região, stale |
+| `data/history.json` | Histórico de preços observados (base da mediana) |
+| `data/deals.json` | Saída pronta para o site (gerado a cada coleta) |
+| `.github/workflows/collect.yml` | Cron horário, coleta, commit dos dados, deploy Pages. **Só o Bruno edita** (a integração do Muse não tem permissão em workflows) |
+| `README.md` | Resumo público do projeto |
+| `AGENTS.md` | Este documento |
+
+Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro/hidden_files/deals-site/`
+
+## Fontes de preço
+
+### 1. Travelpayouts/Aviasales (cache) — ativa
+
+- Endpoint: `api.travelpayouts.com/aviasales/v3/prices_for_dates`
+- Token do Bruno no secret `TRAVELPAYOUTS_TOKEN` (nunca pedir no chat,
+  nunca commitar). ID de parceiro: 828215.
+- Preços são **cache** de buscas de usuários (~48h), não ao vivo.
+- Cobertura de PPB é fina: 2–4 preços em cache por coleta (medido em
+  23–24/12/2026). É o gargalo do projeto.
+- Coleta atual: 8 destinos diretos × (1 consulta aberta + 12 meses de ida ×
+  volta no mesmo mês ou no seguinte) = **200 consultas, 0 erros**, com
+  `direct=true` e filtro final que descarta qualquer destino fora da lista
+  de diretos (mesmo se a fonte devolver rota com conexão).
+- Limite prático da API medido empiricamente: 403 consultas = 0 erros;
+  991 = 391 erros; 1.383 = 783 erros. Teto perto de **~600 consultas/hora**.
+  Não passar disso.
+
+### 2. SerpApi/Google Flights (ao vivo) — script pronto, aguardando chave
+
+- Plano grátis: 250 buscas/mês. Desenho: **8 buscas/dia** (~240/mês), uma a
+  cada 3 horas, uma rota direta por vez em rotação, datas variando
+  (ida 20–110 dias à frente, volta 3–7 dias depois), só voo direto
+  (`stops=1`), moeda BRL. Preço real do Google Flights alimenta o histórico.
+- Chave lida do secret `SERPAPI_KEY`. Sem chave, o coletor ignora a fonte.
+- Estado em 24/12/2026: Bruno criou a conta na SerpApi; falta ele
+  (a) cadastrar o secret `SERPAPI_KEY` no GitHub e (b) atualizar o
+  `collect.yml` para passar `SERPAPI_KEY` ao coletor (arquivo atualizado já
+  entregue a ele). Depois disso, confirmar a primeira coleta ao vivo em
+  `data/deals.json` (campo `detalhe` ganha "+ N preço(s) ao vivo...").
+- Por que não raspar o Google Flights direto: sem API pública; navegador
+  bloqueia leitura cross-origin (CORS); IP de datacenter (Actions) recebe
+  CAPTCHA/bloqueio; raspar fere os termos. Não tentar.
+
+## Algoritmo
+
+- Histórico de observações por rota em `data/history.json` (180 dias).
+- Linha de base da rota = **mediana** dos preços observados (excluindo a
+  observação avaliada). Mínimo de 3 observações para exibir abaixo da média;
+  5 para classificar oportunidade.
+- Aparece no site: preço < mediana **ou** ≤ teto da região.
+- Oportunidade: desconto ≥ `desconto_minimo_pct` (25%) ou abaixo do teto.
+- Ordenação: maior `desconto_pct` primeiro, independente do preço.
+- Seed inicial: mapa real PPB→CGH verificado no Google Flights em
+  21/12/2026 (melhores 23–26, 28–31 e 23–27/01/2027 a R$ 515), rotulado com
+  a data. É por isso que Congonhas tem histórico e as outras rotas ainda
+  estão formando o delas.
+- Dado com mais de 48h (`stale_horas`) ganha selo "preço antigo — confira".
+- Falha de uma consulta não derruba as outras; coleta sem nenhum preço
+  mantém os últimos dados bons. Runs são idempotentes.
+
+## Operação e publicação
+
+- Push de arquivos do site: integração GitHub do Muse (exige aprovação do
+  Bruno no cartão de permissão; aprovações podem cair em reinicialização —
+  sempre verificar o commit/`deals.json` publicado antes de afirmar que
+  subiu).
+- A integração **não** cria repositório nem edita `.github/workflows/*`
+  (403). Esses passos são manuais do Bruno; entregar arquivo pronto para
+  colar, um passo de cada vez, com o clique exato.
+- Cache do navegador já mordeu: `index.html` referencia
+  `assets/style.css?v=N` e `assets/app.js?v=N`. **Ao mudar CSS/JS, subir o
+  número da versão.**
+- Verificação honesta: depois de publicar, ler o site/`deals.json` no ar e,
+  em mudança de interface, testar clicando no navegador de verdade antes de
+  dizer que funciona.
+
+## Estado em 24/12/2026
+
+- Coleta horária rodando: 200 consultas, 0 erros, 2 preços em cache.
+- Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
+  Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
+- Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta
+  R$ 400 ida e volta, alerta só ≤ R$ 480, checagem 3x/dia pelo Muse.
+  Melhor preço conhecido: R$ 499 (23–26/01). Não confundir os dois.
+
+## Ideias para dinamizar (discutidas, aguardando decisão do Bruno)
+
+1. Ampliar consultas Travelpayouts de 200 para perto de 600/hora (mais
+   combinações de datas/só ida) — grátis, mas continua cache.
+2. Alimentar histórico com mapas reais periódicos (gasta token do Muse).
+3. SerpApi pago, se o grátis mostrar valor e ele quiser mais buscas/dia.
