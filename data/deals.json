@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-24T11:40:04.904250+00:00",
+  "gerado_em": "2026-12-24T11:44:36.929865+00:00",
   "dados_de": "2026-12-24T00:29:59.283185+00:00",
   "status": "ok",
-  "detalhe": "4 preços em cache recebidos da Travelpayouts (599 consultas, 0 erros).",
+  "detalhe": "2 preços em cache recebidos da Travelpayouts (200 consultas, 0 erros).",
   "origem": "PPB",
   "oportunidades": [
     {
@@ -324,38 +324,6 @@
       "desconto_pct": 0.6,
       "teto_regiao_brl": 550,
       "desatualizado": true
-    },
-    {
-      "origem": "PPB",
-      "destino": "SDU",
-      "ida": "2027-03-18",
-      "volta": "2027-03-22",
-      "preco_brl": 1175.0,
-      "companhia": "AD",
-      "escalas": 1,
-      "fonte": "Travelpayouts/Aviasales (cache)",
-      "observado_em": "2026-12-24T00:29:59.283185+00:00",
-      "link": "https://www.aviasales.com/search/PPB1803SDU22031?t=AD18053484001805361300000215PPBVCPSDU18057141001805729100000250SDUCGHPPB_3c206df99bddca413d3e79a751f5135a_17233&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=0e8h7VwWjESoU0lYc9mGAA&origin_airports=1&destination_airports=0&expected_price_source=share&expected_price_currency=brl&expected_price=1175",
-      "mediana_rota_brl": 1177.0,
-      "desconto_pct": 0.2,
-      "teto_regiao_brl": 550,
-      "desatualizado": false
-    },
-    {
-      "origem": "PPB",
-      "destino": "GIG",
-      "ida": "2027-03-18",
-      "volta": "2027-03-22",
-      "preco_brl": 980.0,
-      "companhia": "AD",
-      "escalas": 1,
-      "fonte": "Travelpayouts/Aviasales (cache)",
-      "observado_em": "2026-12-24T00:29:59.283185+00:00",
-      "link": "https://www.aviasales.com/search/PPB1803RIO22031?t=AD18053832001805400000000280PPBVCPGIG18056952001805729100000565GIGCGHPPB_05f0c3c9648997a23282bd8fdfa2c55e_14378&search_date=23122026&expected_price_uuid=01a2a3d1-79b1-8030-a661-9a9e6274103b&static_fare_key=TY%7CP0%7CH1%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=FTkYtwZ0yaI-ohHyhRb3CQ&expected_price_source=share&expected_price_currency=brl&expected_price=980",
-      "mediana_rota_brl": 981.0,
-      "desconto_pct": 0.1,
-      "teto_regiao_brl": 550,
-      "desatualizado": false
     }
   ]
 }
