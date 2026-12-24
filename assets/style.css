@@ -121,3 +121,30 @@ header, main, footer { max-width: 1600px; }
 @media (min-width: 1500px) {
   .secao-lista { grid-template-columns: 1fr 1fr 1fr; }
 }
+
+/* Formulario de periodo na home */
+.periodo-box {
+  background: #161b22; border: 1px solid #30363d; border-radius: 14px;
+  padding: 14px 16px; margin: 14px 0 6px;
+}
+#form-periodo { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+#form-periodo label {
+  display: flex; flex-direction: column; gap: 5px;
+  font-size: .88rem; color: #9da7b3; font-weight: 600;
+}
+#form-periodo input[type="date"] {
+  background: #0d1117; color: #e6edf3; border: 1px solid #30363d;
+  border-radius: 9px; padding: 8px 10px; font: inherit; color-scheme: dark;
+}
+#form-periodo input[type="date"]:focus { outline: none; border-color: #3fb950; }
+.btn-confirmar {
+  padding: 9px 18px; background: #238636; color: #fff; border: 0;
+  border-radius: 9px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.btn-confirmar:hover { background: #2ea043; }
+#msg-periodo { margin: 12px 0 0; }
+#msg-periodo a { color: #58a6ff; }
+#periodos-info { margin-top: 12px; font-size: .9rem; color: #9da7b3; }
+#periodos-info .periodos-titulo { margin: 0 0 6px; color: #c9d1d9; font-weight: 600; }
+#lista-periodos { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+#lista-periodos .vazio-periodos { list-style: none; margin-left: -18px; }

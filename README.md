@@ -15,6 +15,11 @@ da própria rota.
 - Cada observação entra no histórico da rota (`data/history.json`, salvo de
   volta neste repositório). A linha de base é a **mediana** dos preços já
   vistos na rota.
+- Os períodos (ida e volta) pesquisados ficam salvos em `data/queries.json`.
+  A home tem os campos de data e o botão **Confirmar**; como o site é
+  estático, a confirmação abre uma issue no GitHub e só o dono do
+  repositório consegue salvar. No limite (padrão 10 períodos), o período mais
+  antigo é substituído — o site avisa antes.
 - Uma tarifa vira oportunidade se estiver **25% ou mais abaixo da mediana**
   ou abaixo do teto absoluto da região (Brasil R$ 550, América do Sul
   R$ 1.200, resto do mundo R$ 2.500 — ajuste em `config.json`).

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Passagens baratas saindo de Presidente Prudente (PPB)</title>
 <meta name="description" content="Só as passagens realmente baratas saindo de Presidente Prudente, comparadas ao preço normal de cada rota.">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <!-- Travelpayouts Drive (instalação manual, código fornecido pelo Bruno em 23/12/2026) -->
 <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
@@ -30,6 +30,22 @@
   <p class="sub">Só voos diretos saindo de Presidente Prudente, uma página por destino, no menu ☰.
   Só aparecem preços abaixo da média da rota, do maior desconto para o menor.</p>
   <p id="status" class="status">Carregando…</p>
+  <section class="periodo-box" aria-label="Escolher período de viagem">
+    <form id="form-periodo">
+      <label for="data-ida">Ida
+        <input type="date" id="data-ida" required>
+      </label>
+      <label for="data-volta">Volta
+        <input type="date" id="data-volta" required>
+      </label>
+      <button type="submit" class="btn-confirmar">Confirmar</button>
+    </form>
+    <p id="msg-periodo" class="status" hidden></p>
+    <div id="periodos-info">
+      <p class="periodos-titulo">Períodos salvos: <span id="periodos-contador">0</span></p>
+      <ul id="lista-periodos"></ul>
+    </div>
+  </section>
 </header>
 <main aria-live="polite">
   <div id="secoes"></div>
@@ -38,6 +54,6 @@
   <p>Preços em cache da fonte indicada em cada card; confirme o valor final antes de comprar.
   Atualização automática de hora em hora via GitHub Actions, sem custo de operação.</p>
 </footer>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 </body>
 </html>

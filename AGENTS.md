@@ -43,13 +43,20 @@ operação em tokens de IA**: quem roda é o GitHub Actions, não um agente.
 ```
 GitHub Actions (cron de hora em hora, minuto 17 UTC + push na main)
   └─ scripts/collect.py
-       ├─ Travelpayouts/Aviasales (cache) — 200 consultas/coleta
+       ├─ Travelpayouts/Aviasales (cache) — consulta aberta por destino +
+       │  datas exatas dos períodos salvos (8 + 8 × períodos)
        ├─ SerpApi/Google Flights (ao vivo) — 8 buscas/dia, se houver chave
        ├─ atualiza data/history.json (histórico de observações)
        ├─ aplica o algoritmo → data/deals.json
        └─ commita os dados de volta no repo e publica no GitHub Pages
 Navegador do visitante
-  └─ index.html + assets/app.js lê data/deals.json e monta menu/seções
+  └─ index.html + assets/app.js lê data/deals.json e data/queries.json,
+     monta o formulário de período (ida/volta) e o menu/seções
+Formulário de período (só o dono salva)
+  └─ confirmar abre issue pré-preenchida no GitHub (requer login brunodtu)
+       └─ .github/workflows/periodos.yml → scripts/periodos.py
+            ├─ valida e grava data/queries.json (exclui o mais antigo no limite)
+            └─ comenta/fecha a issue e dispara collect.yml na hora
 ```
 
 ### Arquivos
@@ -63,7 +70,10 @@ Navegador do visitante
 | `config.json` | Origem, moeda, desconto mínimo, tetos por região, stale |
 | `data/history.json` | Histórico de preços observados (base da mediana) |
 | `data/deals.json` | Saída pronta para o site (gerado a cada coleta) |
+| `data/queries.json` | Períodos ida/volta salvos pela home (`limite` = `max_periodos`, padrão 10). O coletor consulta os 8 destinos diretos nessas datas exatas |
+| `scripts/periodos.py` | Lê a issue `/periodo ida=AAAA-MM-DD volta=AAAA-MM-DD`, valida, grava `data/queries.json` e remove o mais antigo ao passar do limite |
 | `.github/workflows/collect.yml` | Cron horário, coleta, commit dos dados, deploy Pages. **Só o Bruno edita** (a integração do Muse não tem permissão em workflows) |
+| `.github/workflows/periodos.yml` | Dispara em issue aberta; aceita só issues do dono (`brunodtu`), grava o período, comenta/fecha a issue e dispara `collect.yml` |
 | `README.md` | Resumo público do projeto |
 | `AGENTS.md` | Este documento |
 
@@ -79,10 +89,16 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
 - Preços são **cache** de buscas de usuários (~48h), não ao vivo.
 - Cobertura de PPB é fina: 2–4 preços em cache por coleta (medido em
   23–24/12/2026). É o gargalo do projeto.
-- Coleta atual: 8 destinos diretos × (1 consulta aberta + 12 meses de ida ×
-  volta no mesmo mês ou no seguinte) = **200 consultas, 0 erros**, com
-  `direct=true` e filtro final que descarta qualquer destino fora da lista
-  de diretos (mesmo se a fonte devolver rota com conexão).
+- Coleta atual (desde 24/12/2026): 8 destinos diretos × (1 consulta aberta
+  + 1 consulta por período salvo em `data/queries.json`, com datas exatas
+  `AAAA-MM-DD`). Sem períodos = 8 consultas; com 10 períodos = **88
+  consultas/coleta**. `direct=true` e filtro final que descarta qualquer
+  destino fora da lista de diretos.
+- Os períodos são escolhidos na home (campos Ida/Volta + Confirmar). O botão
+  abre uma issue no GitHub; só o dono (`brunodtu`) consegue salvar, issues
+  de outras contas são recusadas e fechadas. Ao atingir o limite
+  (`config.json` → `max_periodos`), o site avisa qual período mais antigo
+  será excluído, e `scripts/periodos.py` aplica a exclusão.
 - Limite prático da API medido empiricamente: 403 consultas = 0 erros;
   991 = 391 erros; 1.383 = 783 erros. Teto perto de **~600 consultas/hora**.
   Não passar disso.
@@ -90,9 +106,11 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
 ### 2. SerpApi/Google Flights (ao vivo) — script pronto, aguardando chave
 
 - Plano grátis: 250 buscas/mês. Desenho: **8 buscas/dia** (~240/mês), uma a
-  cada 3 horas, uma rota direta por vez em rotação, datas variando
-  (ida 20–110 dias à frente, volta 3–7 dias depois), só voo direto
-  (`stops=1`), moeda BRL. Preço real do Google Flights alimenta o histórico.
+  cada 3 horas, uma combinação período × destino direto por vez em rotação,
+  só voo direto (`stops=1`), moeda BRL. Se houver períodos salvos, usa as
+  datas exatas deles; sem períodos, datas variando (ida 20–110 dias à
+  frente, volta 3–7 dias depois). Preço real do Google Flights alimenta o
+  histórico.
 - Chave lida do secret `SERPAPI_KEY`. Sem chave, o coletor ignora a fonte.
 - Estado em 24/12/2026: Bruno criou a conta na SerpApi; falta ele
   (a) cadastrar o secret `SERPAPI_KEY` no GitHub e (b) atualizar o
@@ -138,7 +156,13 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
 
 ## Estado em 24/12/2026
 
-- Coleta horária rodando: 200 consultas, 0 erros, 2 preços em cache.
+- Coleta horária rodando (antes da mudança de períodos: 200 consultas,
+  0 erros, 2 preços em cache).
+- Repositório clonado localmente em `C:\Users\bcdut\BuscaPPB`, com Git +
+  GitHub CLI autenticados como `brunodtu` (token com escopos repo/workflow).
+- Períodos salvos (`data/queries.json`) começam vazios; a home já tem o
+  formulário ida/volta e a lista, e a coleta passou a usar os períodos
+  salvos (8 consultas abertas + 8 por período).
 - Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
   Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
 - Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta

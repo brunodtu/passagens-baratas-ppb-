@@ -25,13 +25,14 @@ import statistics
 import sys
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config.json"
 HISTORY_PATH = ROOT / "data" / "history.json"
 DEALS_PATH = ROOT / "data" / "deals.json"
+QUERIES_PATH = ROOT / "data" / "queries.json"
 API_URL = "https://api.travelpayouts.com/aviasales/v3/prices_for_dates"
 
 # Destinos por regiao para o teto absoluto (lista curta, editavel no config).
@@ -129,20 +130,17 @@ def _meses_a_frente(quantidade):
     return meses
 
 
-def fetch_travelpayouts(token, origem, moeda):
+def fetch_travelpayouts(token, origem, moeda, periodos=None):
     """Busca precos em cache saindo da origem.
 
-    Cobertura ampliada em camadas, para nao depender de uma consulta so:
-    1. consulta aberta (qualquer destino, qualquer data);
-    2. uma consulta por destino da lista DESTINOS;
-    3. uma consulta por mes (proximos 12 meses, qualquer destino);
-    4. destinos com voo direto de PPB mes a mes, todos os 12 meses,
-       em toda coleta (para montar a media de cada rota direta rapido);
-    5. TODOS os destinos x 4 meses em rotacao (98 x 4 = 392 consultas),
-       fechando o ano todo a cada 3 horas, com 2 consultas em paralelo.
-       Testes em 23-24/12/2026: 403 consultas = 0 erros; 991 consultas
-       = 391 erros; 1.383 = 783 erros. Limite pratico perto de
-       ~600 consultas/hora; o desenho fica em ~599 por coleta.
+    Consultas (so destinos com voo direto de PPB):
+    1. uma consulta aberta por destino direto (qualquer data), para manter
+       o historico geral da rota;
+    2. uma consulta por destino direto para cada periodo (ida e volta)
+       salvo em data/queries.json, usando as datas exatas (AAAA-MM-DD).
+
+    Com max_periodos=10 sao no maximo 8 + 80 = 88 consultas por coleta,
+    bem abaixo do limite pratico medido (~600 consultas/hora).
     Falha numa consulta nao derruba as outras.
     """
     base = {
@@ -155,18 +153,14 @@ def fetch_travelpayouts(token, origem, moeda):
         "limit": "1000",
         "page": "1",
     }
-    # So destinos com voo direto de PPB (pedido do Bruno em 24/12/2026):
-    # cada destino direto x 12 meses de ida x volta no mesmo mes ou no
-    # mes seguinte, mais a consulta aberta de cada destino.
+    periodos = periodos or []
     consultas = []
-    meses = _meses_a_frente(13)
     for destino in DESTINOS_DIRETOS:
         consultas.append({**base, "destination": destino})
-        for i in range(12):
+        for periodo in periodos:
             consultas.append({**base, "destination": destino,
-                              "departure_at": meses[i], "return_at": meses[i]})
-            consultas.append({**base, "destination": destino,
-                              "departure_at": meses[i], "return_at": meses[i + 1]})
+                              "departure_at": periodo["ida"],
+                              "return_at": periodo["volta"]})
     agora = datetime.now(timezone.utc).isoformat()
     observacoes = []
     vistos = set()
@@ -222,23 +216,34 @@ def fetch_travelpayouts(token, origem, moeda):
 
 
 
-def fetch_serpapi(chave, origem):
+def fetch_serpapi(chave, origem, periodos=None):
     """Preco ao vivo do Google Flights via SerpApi (plano gratis).
 
     Orcamento: 250 buscas/mes. O coletor roda de hora em hora; a SerpApi
-    entra so a cada 3 horas (8 buscas/dia, ~240/mes), uma rota direta por
-    vez em rotacao, com datas variando para montar historico da rota.
-    Sem chave, nao faz nada.
+    entra so a cada 3 horas (8 buscas/dia, ~240/mes), uma combinacao
+    periodo x destino direto por vez em rotacao. Com periodos salvos, as
+    datas sao exatamente as salvas; sem periodos, usa datas variando
+    (ida 20-110 dias a frente, volta 3-7 dias depois). Sem chave, nao faz nada.
     """
     agora = datetime.now(timezone.utc)
     if not chave or agora.hour % 3 != 0:
         return []
-    indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(DESTINOS_DIRETOS)
-    destino = DESTINOS_DIRETOS[indice]
-    # Datas em rotacao: ida entre 20 e 110 dias a frente, volta 3-7 dias depois.
-    dias_ida = 20 + ((agora.timetuple().tm_yday * 7 + agora.hour) % 90)
-    ida = (agora + timedelta(days=dias_ida)).date()
-    volta = ida + timedelta(days=3 + (agora.hour // 3) % 5)
+    periodos = periodos or []
+    if periodos:
+        alvos = [(p, d) for p in periodos for d in DESTINOS_DIRETOS]
+        indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(alvos)
+        periodo, destino = alvos[indice]
+        ida = date.fromisoformat(periodo["ida"])
+        volta = date.fromisoformat(periodo["volta"])
+        if ida < agora.date():
+            return []
+    else:
+        indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(DESTINOS_DIRETOS)
+        destino = DESTINOS_DIRETOS[indice]
+        # Datas em rotacao: ida entre 20 e 110 dias a frente, volta 3-7 dias depois.
+        dias_ida = 20 + ((agora.timetuple().tm_yday * 7 + agora.hour) % 90)
+        ida = (agora + timedelta(days=dias_ida)).date()
+        volta = ida + timedelta(days=3 + (agora.hour // 3) % 5)
     params = {
         "engine": "google_flights",
         "departure_id": origem,
@@ -377,6 +382,7 @@ def main():
     config.setdefault("max_oportunidades", 30)
 
     history = load_json(HISTORY_PATH, {"observacoes": []})
+    periodos = load_json(QUERIES_PATH, {}).get("periodos") or []
     agora = datetime.now(timezone.utc)
     token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
 
@@ -388,12 +394,13 @@ def main():
     novas = []
     if token:
         try:
-            novas = fetch_travelpayouts(token, config["origem"], config["moeda"])
+            novas = fetch_travelpayouts(token, config["origem"], config["moeda"], periodos)
             status = "ok" if novas else "sem_dados_cache"
             detalhe = (
                 f"{len(novas)} preços em cache recebidos da Travelpayouts "
                 f"({getattr(fetch_travelpayouts, 'ultimas_consultas', 0)} consultas, "
-                f"{getattr(fetch_travelpayouts, 'ultimos_erros', 0)} erros)."
+                f"{getattr(fetch_travelpayouts, 'ultimos_erros', 0)} erros, "
+                f"{len(periodos)} período(s) salvo(s))."
                 if novas
                 else "A fonte respondeu, mas sem preços em cache para PPB "
                 "nesta rodada (cobertura de aeroporto pequeno pode ser fraca)."
@@ -404,7 +411,7 @@ def main():
 
     # Fonte ao vivo (SerpApi gratis), se a chave estiver cadastrada.
     try:
-        ao_vivo = fetch_serpapi(os.environ.get("SERPAPI_KEY"), config["origem"])
+        ao_vivo = fetch_serpapi(os.environ.get("SERPAPI_KEY"), config["origem"], periodos)
         if ao_vivo:
             novas = novas + ao_vivo
             detalhe += f" + {len(ao_vivo)} preço(s) ao vivo do Google Flights."
