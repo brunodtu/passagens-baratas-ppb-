@@ -109,3 +109,10 @@ header, main, footer { max-width: 1280px; }
 #menu a.ativa { border-color: #238636; background: #12261a; color: #3fb950; }
 #btn-menu { border-radius: 12px; }
 #btn-menu:hover, #btn-fechar:hover { border-color: #3fb950; color: #3fb950; }
+
+/* Ajuste final desktop: sempre dois cards por linha, largura cheia */
+header, main, footer { max-width: 1600px; }
+@media (min-width: 900px) {
+  .secao-lista { grid-template-columns: 1fr 1fr; }
+}
+#menu a { color: #e6edf3; text-decoration: none; }
