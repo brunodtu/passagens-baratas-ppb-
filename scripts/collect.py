@@ -138,10 +138,11 @@ def fetch_travelpayouts(token, origem, moeda):
     3. uma consulta por mes (proximos 12 meses, qualquer destino);
     4. destinos com voo direto de PPB mes a mes, todos os 12 meses,
        em toda coleta (para montar a media de cada rota direta rapido);
-    5. TODOS os destinos x 8 meses em rotacao (98 x 8 = 784 consultas),
-       fechando o ano todo a cada 3 horas, com 4 consultas em paralelo.
-       Teste em 23/12/2026: 1.383 consultas geraram 361 erros (limite
-       da API perto de ~1.000/hora); o desenho fica abaixo disso.
+    5. TODOS os destinos x 4 meses em rotacao (98 x 4 = 392 consultas),
+       fechando o ano todo a cada 3 horas, com 2 consultas em paralelo.
+       Testes em 23-24/12/2026: 403 consultas = 0 erros; 991 consultas
+       = 391 erros; 1.383 = 783 erros. Limite pratico perto de
+       ~600 consultas/hora; o desenho fica em ~599 por coleta.
     Falha numa consulta nao derruba as outras.
     """
     base = {
@@ -163,7 +164,7 @@ def fetch_travelpayouts(token, origem, moeda):
         for mes in meses:
             consultas.append({**base, "destination": destino, "departure_at": mes})
     hora = datetime.now(timezone.utc).hour
-    meses_rotacao = [meses[((hora % 3) * 4 + i) % 12] for i in range(8)]
+    meses_rotacao = [meses[(hora % 3) * 4 + i] for i in range(4)]
     for destino in DESTINOS:
         for mes in meses_rotacao:
             consultas.append({**base, "destination": destino, "departure_at": mes})
@@ -180,7 +181,7 @@ def fetch_travelpayouts(token, origem, moeda):
         except Exception:
             return None
 
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=2) as pool:
         resultados = list(pool.map(_consultar, consultas))
     for itens in resultados:
         if itens is None:
