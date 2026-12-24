@@ -32,6 +32,7 @@ jobs:
       - name: Coletar precos e aplicar algoritmo
         env:
           TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python3 scripts/collect.py
 
       - name: Salvar historico atualizado no repositorio
