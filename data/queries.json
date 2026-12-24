@@ -1,4 +1,11 @@
 {
   "limite": 10,
-  "periodos": []
+  "periodos": [
+    {
+      "ida": "2027-03-07",
+      "volta": "2027-03-14",
+      "criado_em": "2026-12-24T18:46:37.507812+00:00",
+      "criado_por": "brunodtu"
+    }
+  ]
 }
