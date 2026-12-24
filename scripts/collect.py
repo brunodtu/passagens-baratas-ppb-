@@ -221,6 +221,66 @@ def fetch_travelpayouts(token, origem, moeda):
     return observacoes
 
 
+
+def fetch_serpapi(chave, origem):
+    """Preco ao vivo do Google Flights via SerpApi (plano gratis).
+
+    Orcamento: 250 buscas/mes. O coletor roda de hora em hora; a SerpApi
+    entra so a cada 3 horas (8 buscas/dia, ~240/mes), uma rota direta por
+    vez em rotacao, com datas variando para montar historico da rota.
+    Sem chave, nao faz nada.
+    """
+    agora = datetime.now(timezone.utc)
+    if not chave or agora.hour % 3 != 0:
+        return []
+    indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(DESTINOS_DIRETOS)
+    destino = DESTINOS_DIRETOS[indice]
+    # Datas em rotacao: ida entre 20 e 110 dias a frente, volta 3-7 dias depois.
+    dias_ida = 20 + ((agora.timetuple().tm_yday * 7 + agora.hour) % 90)
+    ida = (agora + timedelta(days=dias_ida)).date()
+    volta = ida + timedelta(days=3 + (agora.hour // 3) % 5)
+    params = {
+        "engine": "google_flights",
+        "departure_id": origem,
+        "arrival_id": destino,
+        "outbound_date": ida.isoformat(),
+        "return_date": volta.isoformat(),
+        "type": "1",          # ida e volta
+        "stops": "1",         # so voo direto
+        "currency": "BRL",
+        "hl": "pt-br",
+        "gl": "br",
+        "api_key": chave,
+    }
+    url = "https://serpapi.com/search.json?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers={"User-Agent": "passagens-baratas-ppb"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        payload = json.loads(resp.read().decode("utf-8"))
+    if payload.get("error"):
+        raise RuntimeError(f"SerpApi: {payload['error']}")
+    observacoes = []
+    for grupo in ("best_flights", "other_flights"):
+        for item in payload.get(grupo) or []:
+            preco = item.get("price")
+            voos = item.get("flights") or []
+            if not preco or len(voos) != 1:
+                continue  # so direto, sem escala
+            observacoes.append({
+                "origem": origem,
+                "destino": destino,
+                "ida": ida.isoformat(),
+                "volta": volta.isoformat(),
+                "preco_brl": round(float(preco), 2),
+                "companhia": voos[0].get("airline"),
+                "escalas": 0,
+                "fonte": "Google Flights ao vivo (SerpApi)",
+                "observado_em": agora.isoformat(),
+                "link": None,
+            })
+    print(f"serpapi rota={destino} ida={ida} precos={len(observacoes)}")
+    return observacoes
+
+
 def merge_history(history, novas, max_dias=180):
     obs = history.get("observacoes", [])
     chaves = {
@@ -341,6 +401,17 @@ def main():
         except Exception as exc:  # rede/API fora: mantem ultimo dado conhecido
             status = "erro_fonte"
             detalhe = f"Falha ao consultar a fonte ({exc}); mantendo últimos dados."
+
+    # Fonte ao vivo (SerpApi gratis), se a chave estiver cadastrada.
+    try:
+        ao_vivo = fetch_serpapi(os.environ.get("SERPAPI_KEY"), config["origem"])
+        if ao_vivo:
+            novas = novas + ao_vivo
+            detalhe += f" + {len(ao_vivo)} preço(s) ao vivo do Google Flights."
+            if status in ("aguardando_token", "sem_dados_cache"):
+                status = "ok"
+    except Exception as exc:
+        print(f"serpapi falhou: {exc}")
 
     if novas:
         history = merge_history(history, novas)
