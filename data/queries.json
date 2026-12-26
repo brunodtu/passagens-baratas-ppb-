@@ -13,5 +13,14 @@
       "criado_em": "2026-12-24T18:50:02.681228+00:00",
       "criado_por": "brunodtu"
     }
+  ],
+  "ocultos": [
+    {
+      "destino": "CGH",
+      "ida": "2027-01-21",
+      "volta": "2027-01-25",
+      "ocultado_em": "2026-12-26T13:21:45.365049+00:00",
+      "ocultado_por": "brunodtu"
+    }
   ]
 }
