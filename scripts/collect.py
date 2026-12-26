@@ -63,6 +63,22 @@ def save_json(path, obj):
     )
 
 
+def chave_oculta(destino, ida, volta):
+    return (str(destino or "").upper(), (ida or "")[:10], (volta or "")[:10] or None)
+
+
+def carregar_ocultos(queries):
+    return {
+        chave_oculta(o.get("destino"), o.get("ida"), o.get("volta"))
+        for o in (queries.get("ocultos") or [])
+        if o.get("destino") and o.get("ida")
+    }
+
+
+def esta_oculto(ocultos, destino, ida, volta):
+    return chave_oculta(destino, ida, volta) in (ocultos or set())
+
+
 def regiao(destino):
     for nome, codigos in REGIOES.items():
         if destino in codigos:
@@ -130,7 +146,7 @@ def _meses_a_frente(quantidade):
     return meses
 
 
-def fetch_travelpayouts(token, origem, moeda, periodos=None):
+def fetch_travelpayouts(token, origem, moeda, periodos=None, ocultos=None):
     """Busca precos em cache saindo da origem.
 
     Consultas (so destinos com voo direto de PPB):
@@ -138,6 +154,7 @@ def fetch_travelpayouts(token, origem, moeda, periodos=None):
        o historico geral da rota;
     2. uma consulta por destino direto para cada periodo (ida e volta)
        salvo em data/queries.json, usando as datas exatas (AAAA-MM-DD).
+       Cards ocultos (destino + datas em "ocultos") nao sao consultados.
 
     Com max_periodos=10 sao no maximo 8 + 80 = 88 consultas por coleta,
     bem abaixo do limite pratico medido (~600 consultas/hora).
@@ -154,10 +171,13 @@ def fetch_travelpayouts(token, origem, moeda, periodos=None):
         "page": "1",
     }
     periodos = periodos or []
+    ocultos = ocultos or set()
     consultas = []
     for destino in DESTINOS_DIRETOS:
         consultas.append({**base, "destination": destino})
         for periodo in periodos:
+            if esta_oculto(ocultos, destino, periodo.get("ida"), periodo.get("volta")):
+                continue
             consultas.append({**base, "destination": destino,
                               "departure_at": periodo["ida"],
                               "return_at": periodo["volta"]})
@@ -216,7 +236,7 @@ def fetch_travelpayouts(token, origem, moeda, periodos=None):
 
 
 
-def fetch_serpapi(chave, origem, periodos=None):
+def fetch_serpapi(chave, origem, periodos=None, ocultos=None):
     """Preco ao vivo do Google Flights via SerpApi (plano gratis).
 
     Orcamento: 250 buscas/mes. O coletor roda de hora em hora; a SerpApi
@@ -224,13 +244,22 @@ def fetch_serpapi(chave, origem, periodos=None):
     periodo x destino direto por vez em rotacao. Com periodos salvos, as
     datas sao exatamente as salvas; sem periodos, usa datas variando
     (ida 20-110 dias a frente, volta 3-7 dias depois). Sem chave, nao faz nada.
+    Cards ocultos (destino + datas) ficam fora da rotacao.
     """
     agora = datetime.now(timezone.utc)
     if not chave or agora.hour % 3 != 0:
         return []
     periodos = periodos or []
+    ocultos = ocultos or set()
     if periodos:
-        alvos = [(p, d) for p in periodos for d in DESTINOS_DIRETOS]
+        alvos = [
+            (p, d)
+            for p in periodos
+            for d in DESTINOS_DIRETOS
+            if not esta_oculto(ocultos, d, p.get("ida"), p.get("volta"))
+        ]
+        if not alvos:
+            return []
         indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(alvos)
         periodo, destino = alvos[indice]
         ida = date.fromisoformat(periodo["ida"])
@@ -270,6 +299,8 @@ def fetch_serpapi(chave, origem, periodos=None):
             voos = item.get("flights") or []
             if not preco or len(voos) != 1:
                 continue  # so direto, sem escala
+            if esta_oculto(ocultos, destino, ida.isoformat(), volta.isoformat()):
+                continue
             observacoes.append({
                 "origem": origem,
                 "destino": destino,
@@ -312,7 +343,7 @@ def google_flights_link(o):
     return "https://www.google.com/travel/flights?q=" + urllib.parse.quote(q)
 
 
-def avaliar(history, config, agora):
+def avaliar(history, config, agora, ocultos=None):
     """Aplica o algoritmo e devolve as oportunidades ordenadas por score."""
     desconto_min = config["desconto_minimo_pct"]
     min_obs = config["min_observacoes_baseline"]
@@ -333,6 +364,8 @@ def avaliar(history, config, agora):
     oportunidades = []
     for o in candidatas.values():
         if o["destino"] not in DESTINOS_DIRETOS:
+            continue
+        if esta_oculto(ocultos, o["destino"], o["ida"], o.get("volta")):
             continue
         rota_obs = por_rota[(o["origem"], o["destino"])]
         baseline_precos = [x["preco_brl"] for x in rota_obs if x is not o]
@@ -382,7 +415,9 @@ def main():
     config.setdefault("max_oportunidades", 30)
 
     history = load_json(HISTORY_PATH, {"observacoes": []})
-    periodos = load_json(QUERIES_PATH, {}).get("periodos") or []
+    queries = load_json(QUERIES_PATH, {})
+    periodos = queries.get("periodos") or []
+    ocultos = carregar_ocultos(queries)
     agora = datetime.now(timezone.utc)
     token = os.environ.get("TRAVELPAYOUTS_TOKEN", "").strip()
 
@@ -394,7 +429,9 @@ def main():
     novas = []
     if token:
         try:
-            novas = fetch_travelpayouts(token, config["origem"], config["moeda"], periodos)
+            novas = fetch_travelpayouts(
+                token, config["origem"], config["moeda"], periodos, ocultos
+            )
             status = "ok" if novas else "sem_dados_cache"
             detalhe = (
                 f"{len(novas)} preços em cache recebidos da Travelpayouts "
@@ -411,7 +448,9 @@ def main():
 
     # Fonte ao vivo (SerpApi gratis), se a chave estiver cadastrada.
     try:
-        ao_vivo = fetch_serpapi(os.environ.get("SERPAPI_KEY"), config["origem"], periodos)
+        ao_vivo = fetch_serpapi(
+            os.environ.get("SERPAPI_KEY"), config["origem"], periodos, ocultos
+        )
         if ao_vivo:
             novas = novas + ao_vivo
             detalhe += f" + {len(ao_vivo)} preço(s) ao vivo do Google Flights."
@@ -424,7 +463,7 @@ def main():
         history = merge_history(history, novas)
         save_json(HISTORY_PATH, history)
 
-    oportunidades = [o for o in avaliar(history, config, agora)
+    oportunidades = [o for o in avaliar(history, config, agora, ocultos)
                      if o["destino"] in DESTINOS_DIRETOS]
     # So precos abaixo da media da rota (mediana do historico, minimo de
     # 3 observacoes) ou abaixo do teto da regiao. Nada acima da media
@@ -440,6 +479,8 @@ def main():
     recentes = []
     for o in candidatas.values():
         if o["destino"] not in DESTINOS_DIRETOS:
+            continue
+        if esta_oculto(ocultos, o["destino"], o["ida"], o.get("volta")):
             continue
         rota_obs = por_rota[(o["origem"], o["destino"])]
         baseline = [x["preco_brl"] for x in rota_obs if x is not o]

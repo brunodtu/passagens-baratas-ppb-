@@ -24,6 +24,11 @@ da própria rota.
   para consultar o preço ao vivo no Google Flights e no Skyscanner. Quando a
   coleta encontra uma tarifa abaixo da média (ou dentro do teto), o card é
   atualizado com o preço.
+- Todo card tem um botão **X**: clicou, o card some com fadeout, o grid se
+  reorganiza e abre uma issue no GitHub (só o dono confirma) para tirar
+  aquela combinação rota + datas da busca automática das APIs e do site.
+  O período continua salvo para as outras rotas; salvar o mesmo período de
+  novo restaura os cards ocultos.
 - Uma tarifa vira oportunidade se estiver **25% ou mais abaixo da mediana**
   ou abaixo do teto absoluto da região (Brasil R$ 550, América do Sul
   R$ 1.200, resto do mundo R$ 2.500 — ajuste em `config.json`).

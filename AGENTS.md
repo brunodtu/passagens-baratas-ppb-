@@ -2,7 +2,7 @@
 
 Documento de estrutura e estado do projeto, para qualquer agente (ou humano)
 continuar o trabalho sem precisar redescobrir o que já foi feito.
-Atualizado em 24/12/2026.
+Atualizado em 26/12/2026.
 
 ## O que é
 
@@ -44,7 +44,8 @@ operação em tokens de IA**: quem roda é o GitHub Actions, não um agente.
 GitHub Actions (cron de hora em hora, minuto 17 UTC + push na main)
   └─ scripts/collect.py
        ├─ Travelpayouts/Aviasales (cache) — consulta aberta por destino +
-       │  datas exatas dos períodos salvos (8 + 8 × períodos)
+       │  datas exatas dos períodos salvos (8 + 8 × períodos), pulando
+       │  combinações ocultas (destino + datas)
        ├─ SerpApi/Google Flights (ao vivo) — 8 buscas/dia, se houver chave
        ├─ atualiza data/history.json (histórico de observações)
        ├─ aplica o algoritmo → data/deals.json
@@ -64,14 +65,14 @@ Formulário de período (só o dono salva)
 | Arquivo | Papel |
 |---|---|
 | `index.html` | Página única; botão ☰, menu lateral, seções por destino; snippet público de verificação do Travelpayouts Drive no `<head>` |
-| `assets/app.js` | Busca `data/deals.json` e `data/queries.json`, monta menu, formulário de período, cards fixos por período×rota (com botões "Ver preço ao vivo no Google Flights/Skyscanner" quando ainda sem preço) e troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
-| `assets/style.css` | Tema escuro, grid responsivo (1/2/3 colunas), menu lateral |
+| `assets/app.js` | Busca `data/deals.json` e `data/queries.json`, monta menu, formulário de período, cards fixos por período×rota (com botões "Ver preço ao vivo no Google Flights/Skyscanner" quando ainda sem preço), filtro de cards ocultos e exclusão com X/fadeout/reorganização do grid; troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
+| `assets/style.css` | Tema escuro, grid responsivo (1/2/3 colunas), menu lateral, botão X e animação de exclusão |
 | `scripts/collect.py` | Coletor + algoritmo (detalhes abaixo) |
 | `config.json` | Origem, moeda, desconto mínimo, tetos por região, stale |
 | `data/history.json` | Histórico de preços observados (base da mediana) |
 | `data/deals.json` | Saída pronta para o site (gerado a cada coleta) |
-| `data/queries.json` | Períodos ida/volta salvos pela home (`limite` = `max_periodos`, padrão 10). O coletor consulta os 8 destinos diretos nessas datas exatas |
-| `scripts/periodos.py` | Lê a issue `/periodo ida=AAAA-MM-DD volta=AAAA-MM-DD`, valida, grava `data/queries.json` e remove o mais antigo ao passar do limite |
+| `data/queries.json` | Períodos ida/volta salvos pela home (`limite` = `max_periodos`, padrão 10) e `ocultos` (cards excluídos: `destino`, `ida`, `volta`). O coletor consulta os 8 destinos diretos nessas datas exatas, exceto combinações ocultas |
+| `scripts/periodos.py` | Lê a issue `/periodo ida=AAAA-MM-DD volta=AAAA-MM-DD` (salva/restaura período, remove o mais antigo no limite) ou `/remover destino=XXX ida=AAAA-MM-DD [volta=AAAA-MM-DD]` (grava o card em `ocultos`) e atualiza `data/queries.json` |
 | `.github/workflows/collect.yml` | Cron horário, coleta, commit dos dados, deploy Pages. **Só o Bruno edita** (a integração do Muse não tem permissão em workflows) |
 | `.github/workflows/periodos.yml` | Dispara em issue aberta; aceita só issues do dono (`brunodtu`), grava o período, comenta/fecha a issue e dispara `collect.yml` |
 | `README.md` | Resumo público do projeto |
@@ -99,6 +100,13 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   de outras contas são recusadas e fechadas. Ao atingir o limite
   (`config.json` → `max_periodos`), o site avisa qual período mais antigo
   será excluído, e `scripts/periodos.py` aplica a exclusão.
+- Todo card tem botão **X** (excluir): fadeout, grid reorganiza, e abre uma
+  issue `/remover destino=... ida=... volta=...` (só o dono confirma). A
+  combinação rota + datas entra em `queries.json` → `ocultos`: a coleta
+  Travelpayouts/SerpApi pula essa combinação e o site/deals.json não exibem
+  mais o card (os cards das outras rotas no mesmo período continuam). Salvar
+  de novo o mesmo período via `/periodo` restaura os cards ocultos daquelas
+  datas. Exclusão é por card (rota + datas), não apaga o período inteiro.
 - Limite prático da API medido empiricamente: 403 consultas = 0 erros;
   991 = 391 erros; 1.383 = 783 erros. Teto perto de **~600 consultas/hora**.
   Não passar disso.
@@ -154,7 +162,7 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   em mudança de interface, testar clicando no navegador de verdade antes de
   dizer que funciona.
 
-## Estado em 24/12/2026
+## Estado em 26/12/2026
 
 - Coleta horária rodando (antes da mudança de períodos: 200 consultas,
   0 erros, 2 preços em cache).
@@ -169,6 +177,9 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   quando a coleta acha tarifa que passa no filtro, o mesmo card passa a
   exibir preço/desconto (o site recarrega os dados a cada 60 s).
 - Períodos salvos em 24/12/2026: 07/03→14/03/2027 e 12/03→19/03/2027.
+- Exclusão de card (X) implementada no repositório local em 26/12/2026
+  (`app.js?v=8`, `style.css?v=11`), aguardando confirmação do Bruno para
+  publicar.
 - Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
   Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
 - Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta

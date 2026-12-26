@@ -83,6 +83,11 @@ const botoesAoVivo = (origem, destino, ida, volta) =>
   `<a class="botao skyscanner" href="${skyscannerLink(origem, destino, ida, volta)}" ` +
   `target="_blank" rel="noopener">Ver preço ao vivo no Skyscanner</a>` +
   `</div>`;
+const BTN_EXCLUIR_CARD =
+  `<button type="button" class="btn-deletar-card" aria-label="Excluir card" ` +
+  `title="Excluir card da tela e da busca automática">✕</button>`;
+const attrsCard = (destino, ida, volta) =>
+  `data-destino="${destino}" data-ida="${ida}" data-volta="${volta || ""}"`;
 
 
 // Menu lateral (hamburger): registrado ja, antes de buscar os dados.
@@ -104,7 +109,14 @@ const botoesAoVivo = (origem, destino, ida, volta) =>
 })();
 
 // Periodos salvos (data/queries.json): formulario da home + lista.
-let estadoPeriodos = { limite: 10, periodos: [] };
+let estadoPeriodos = { limite: 10, periodos: [], ocultos: [] };
+
+const chaveCard = (destino, ida, volta) =>
+  `${String(destino || "").toUpperCase()}|${ida || ""}|${volta || ""}`;
+const estaOculto = (destino, ida, volta) => {
+  const alvo = chaveCard(destino, ida, volta);
+  return (estadoPeriodos.ocultos || []).some(o => chaveCard(o.destino, o.ida, o.volta) === alvo);
+};
 
 function renderPeriodos() {
   const lista = document.getElementById("lista-periodos");
@@ -125,6 +137,103 @@ function mostrarMsgPeriodo(texto, aviso) {
   el.hidden = false;
   el.innerHTML = texto;
   el.classList.toggle("aviso", !!aviso);
+}
+
+function atualizarContagemMenu() {
+  ROTAS_DIRETAS.forEach(([cod]) => {
+    const secao = document.getElementById(`rota-${cod}`);
+    const link = document.querySelector(`#menu a[data-rota="${cod}"]`);
+    if (!secao || !link) return;
+    const qtd = secao.querySelectorAll(".secao-lista .card").length;
+    const rotulo = link.dataset.rotulo || link.textContent.replace(/\s*\(\d+\)\s*$/, "");
+    link.dataset.rotulo = rotulo;
+    link.textContent = rotulo + (qtd ? ` (${qtd})` : "");
+  });
+}
+
+function ligarExclusaoCards() {
+  const secoes = document.getElementById("secoes");
+  if (!secoes || secoes.dataset.exclusaoLigada) return;
+  secoes.dataset.exclusaoLigada = "1";
+  secoes.addEventListener("click", ev => {
+    const btn = ev.target.closest(".btn-deletar-card");
+    if (!btn) return;
+    const card = btn.closest(".card");
+    if (!card || card.classList.contains("removendo")) return;
+    const destino = card.dataset.destino;
+    const ida = card.dataset.ida;
+    const volta = card.dataset.volta || null;
+    if (!destino || !ida) return;
+
+    if (!Array.isArray(estadoPeriodos.ocultos)) estadoPeriodos.ocultos = [];
+    if (!estaOculto(destino, ida, volta)) {
+      estadoPeriodos.ocultos.push({
+        destino, ida, volta, ocultado_em: new Date().toISOString()
+      });
+    }
+
+    const trecho = volta ? `${dataBR(ida)} a ${dataBR(volta)}` : `${dataBR(ida)} (só ida)`;
+    const titulo = `Remover card: PPB → ${destino} (${trecho})`;
+    const corpo = `/remover destino=${destino} ida=${ida}` +
+      `${volta ? ` volta=${volta}` : ""}\n\n` +
+      `Solicitado pelo site (só o dono do repositório pode excluir o card).`;
+    const url = `https://github.com/${REPO_GITHUB}/issues/new?title=` +
+      `${encodeURIComponent(titulo)}&body=${encodeURIComponent(corpo)}`;
+    window.open(url, "_blank", "noopener");
+    mostrarMsgPeriodo(
+      `Card removido da tela. Abrindo o GitHub em outra aba: confirme a issue ` +
+      `(botão verde) para tirar de vez da busca automática. Se cancelar, o card ` +
+      `volta ao recarregar. <a href="${url}" target="_blank" rel="noopener">Se não abrir, clique aqui.</a>`,
+      true
+    );
+
+    const lista = card.closest(".secao-lista");
+    const irmaos = lista
+      ? Array.from(lista.querySelectorAll(".card")).filter(c => c !== card)
+      : [];
+    const antes = new Map(irmaos.map(c => [c, c.getBoundingClientRect()]));
+    const semAnimacao = !!(window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    card.classList.add("removendo");
+    let finalizado = false;
+    const finalizar = () => {
+      if (finalizado) return;
+      finalizado = true;
+      card.remove();
+      if (lista) {
+        const restantes = Array.from(lista.querySelectorAll(".card"));
+        if (!restantes.length && !lista.querySelector(".vazio")) {
+          const vazio = document.createElement("p");
+          vazio.className = "vazio";
+          vazio.textContent = "Nenhum preço abaixo da média nesta rota ainda. " +
+            "A coleta de hora em hora segue procurando.";
+          lista.appendChild(vazio);
+        }
+        if (!semAnimacao) {
+          restantes.forEach(c => {
+            const a = antes.get(c);
+            if (!a) return;
+            const d = c.getBoundingClientRect();
+            const dx = a.left - d.left;
+            const dy = a.top - d.top;
+            if (dx || dy) {
+              c.animate(
+                [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+                { duration: 260, easing: "ease-out" }
+              );
+            }
+          });
+        }
+      }
+      atualizarContagemMenu();
+    };
+    if (semAnimacao) {
+      finalizar();
+    } else {
+      card.addEventListener("transitionend", finalizar, { once: true });
+      setTimeout(finalizar, 350);
+    }
+  });
 }
 
 function ligarFormularioPeriodo() {
@@ -156,12 +265,15 @@ function ligarFormularioPeriodo() {
       return mostrarMsgPeriodo("A data de volta não pode ser antes da ida.", true);
     }
     const periodos = estadoPeriodos.periodos || [];
-    const limite = estadoPeriodos.limite || 10;
-    if (periodos.some(p => p.ida === ida && p.volta === volta)) {
+    const periodoJaSalvo = periodos.some(p => p.ida === ida && p.volta === volta);
+    const temOcultosNoPeriodo = (estadoPeriodos.ocultos || []).some(o =>
+      o.ida === ida && String(o.volta || "") === volta);
+    if (periodoJaSalvo && !temOcultosNoPeriodo) {
       return mostrarMsgPeriodo("Esse período já está salvo.", true);
     }
+    const limite = estadoPeriodos.limite || 10;
     let aviso = "";
-    if (periodos.length >= limite) {
+    if (!periodoJaSalvo && periodos.length >= limite) {
       const maisAntigo = periodos.slice().sort((a, b) =>
         String(a.criado_em || "").localeCompare(String(b.criado_em || "")))[0];
       const ok = window.confirm(
@@ -190,6 +302,7 @@ function ligarFormularioPeriodo() {
 async function main() {
   const statusEl = document.getElementById("status");
   ligarFormularioPeriodo();
+  ligarExclusaoCards();
   let mostrarAtual = () => {};
   const aplicarHash = () => mostrarAtual(location.hash.replace("#", "") || ROTAS_DIRETAS[0][0]);
   window.addEventListener("hashchange", aplicarHash);
@@ -214,7 +327,8 @@ async function main() {
       }
       const stale = o.desatualizado ? ` <span class="badge stale">preço antigo — confira</span>` : "";
       const escalas = o.escalas === 0 ? "direto" : (o.escalas ? `${o.escalas} escala(s)` : "");
-      return `<article class="card">
+      return `<article class="card" ${attrsCard(o.destino, o.ida, o.volta)}>
+        ${BTN_EXCLUIR_CARD}
         <div>
           <div class="rota">${o.origem} → ${destino}${stale}</div>
           <div class="datas">${dataBR(o.ida)}${o.volta ? ` → volta ${dataBR(o.volta)}` : " (só ida)"}${escalas ? ` · ${escalas}` : ""}${o.companhia ? ` · ${o.companhia}` : ""}</div>
@@ -230,19 +344,22 @@ async function main() {
 
     const abaixo = (dados.recentes || [])
       .filter(o => ROTAS_DIRETAS.some(([cod]) => cod === o.destino))
+      .filter(o => !estaOculto(o.destino, o.ida, o.volta))
       .sort((a, b) => (b.desconto_pct || 0) - (a.desconto_pct || 0));
 
     const periodos = estadoPeriodos.periodos || [];
     const achados = new Map();
-    abaixo.forEach(o => achados.set(`${o.destino}|${o.ida}|${o.volta}`, o));
+    abaixo.forEach(o => achados.set(`${o.destino}|${o.ida}|${o.volta || ""}`, o));
 
     // Card fixo para cada periodo pesquisado, em todas as rotas diretas.
     // Quando a API acha uma tarifa que passa no filtro, o card vira card de preco.
     const cardPeriodo = (cod, nome, periodo, o) => {
       const destino = NOMES[cod] ? `${NOMES[cod]} (${cod})` : cod;
       const botoes = botoesAoVivo("PPB", cod, periodo.ida, periodo.volta);
+      const attrs = attrsCard(cod, periodo.ida, periodo.volta);
       if (!o) {
-        return `<article class="card card-periodo sem-preco">
+        return `<article class="card card-periodo sem-preco" ${attrs}>
+          ${BTN_EXCLUIR_CARD}
           <div>
             <div class="rota">PPB → ${destino} <span class="badge periodo">período pesquisado</span></div>
             <div class="datas">${dataBR(periodo.ida)} → volta ${dataBR(periodo.volta)} · direto</div>
@@ -255,7 +372,8 @@ async function main() {
       const desconto = o.desconto_pct != null
         ? `<div class="desconto">${String(o.desconto_pct).replace(".", ",")}% abaixo do normal da rota${o.mediana_rota_brl ? ` (mediana ${brl(o.mediana_rota_brl)})` : ""}</div>`
         : `<div class="desconto">Abaixo do teto da região (${brl(o.teto_regiao_brl)})</div>`;
-      return `<article class="card card-periodo">
+      return `<article class="card card-periodo" ${attrs}>
+        ${BTN_EXCLUIR_CARD}
         <div>
           <div class="rota">PPB → ${destino}${stale}</div>
           <div class="datas">${dataBR(periodo.ida)} → volta ${dataBR(periodo.volta)} · direto${o.companhia ? ` · ${o.companhia}` : ""}</div>
@@ -271,18 +389,21 @@ async function main() {
 
     document.getElementById("menu").innerHTML = ROTAS_DIRETAS
       .map(([cod, nome]) => {
+        const periodosVisiveis = periodos.filter(p => !estaOculto(cod, p.ida, p.volta));
         const qtd = abaixo.filter(o => o.destino === cod).length +
-          periodos.filter(p => !achados.has(`${cod}|${p.ida}|${p.volta}`)).length;
-        return `<a href="#${cod}" data-rota="${cod}">PPB → ${nome.split(" (")[0]}${qtd ? ` (${qtd})` : ""}</a>`;
+          periodosVisiveis.filter(p => !achados.has(`${cod}|${p.ida}|${p.volta || ""}`)).length;
+        const rotulo = `PPB → ${nome.split(" (")[0]}`;
+        return `<a href="#${cod}" data-rota="${cod}" data-rotulo="${rotulo}">${rotulo}${qtd ? ` (${qtd})` : ""}</a>`;
       }).join("");
 
     document.getElementById("secoes").innerHTML = ROTAS_DIRETAS.map(([cod, nome]) => {
       const daRota = abaixo.filter(o => o.destino === cod);
-      const chavesPeriodos = new Set(periodos.map(p => `${cod}|${p.ida}|${p.volta}`));
-      const cardsPeriodos = periodos.map(p =>
-        cardPeriodo(cod, nome, p, achados.get(`${cod}|${p.ida}|${p.volta}`) || null)).join("");
+      const periodosVisiveis = periodos.filter(p => !estaOculto(cod, p.ida, p.volta));
+      const chavesPeriodos = new Set(periodosVisiveis.map(p => `${cod}|${p.ida}|${p.volta || ""}`));
+      const cardsPeriodos = periodosVisiveis.map(p =>
+        cardPeriodo(cod, nome, p, achados.get(`${cod}|${p.ida}|${p.volta || ""}`) || null)).join("");
       const outros = daRota
-        .filter(o => !chavesPeriodos.has(`${o.destino}|${o.ida}|${o.volta}`))
+        .filter(o => !chavesPeriodos.has(`${o.destino}|${o.ida}|${o.volta || ""}`))
         .map(o => card(o, true)).join("");
       const corpo = cardsPeriodos + outros;
       const conteudo = corpo || `<p class="vazio">Nenhum preço abaixo da média nesta rota ainda.
@@ -337,7 +458,10 @@ async function main() {
       const txtQueries = JSON.stringify(queries);
       if (txtQueries !== ultimoQueries) {
         ultimoQueries = txtQueries;
-        estadoPeriodos = queries;
+        estadoPeriodos = {
+          ...queries,
+          ocultos: Array.isArray(queries.ocultos) ? queries.ocultos : []
+        };
         mudouQueries = true;
         renderPeriodos();
       }
