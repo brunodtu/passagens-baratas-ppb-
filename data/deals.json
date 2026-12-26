@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-25T23:03:21.237266+00:00",
-  "dados_de": "2026-12-25T02:39:39.353232+00:00",
+  "gerado_em": "2026-12-26T03:08:01.598529+00:00",
+  "dados_de": "2026-12-26T03:08:05.081170+00:00",
   "status": "ok",
-  "detalhe": "2 preços em cache recebidos da Travelpayouts (24 consultas, 0 erros, 2 período(s) salvo(s)).",
+  "detalhe": "2 preços em cache recebidos da Travelpayouts (24 consultas, 0 erros, 2 período(s) salvo(s)). + 2 preço(s) ao vivo do Google Flights.",
   "origem": "PPB",
   "oportunidades": [
     {
@@ -16,11 +16,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-26",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 23.1,
+      "score": 23.5,
       "desatualizado": true
     },
     {
@@ -34,11 +34,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-28%20volta%202027-01-31",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 23.1,
+      "score": 23.5,
       "desatualizado": true
     },
     {
@@ -52,11 +52,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-27",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 23.1,
+      "score": 23.5,
       "desatualizado": true
     },
     {
@@ -70,11 +70,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-21%20volta%202027-01-25",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 21.9,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 22.3,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 21.9,
+      "score": 22.3,
       "desatualizado": true
     },
     {
@@ -88,11 +88,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-29",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 18.7,
+      "score": 19.2,
       "desatualizado": true
     },
     {
@@ -106,11 +106,11 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-20%20volta%202027-01-24",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 18.7,
+      "score": 19.2,
       "desatualizado": true
     },
     {
@@ -124,15 +124,31 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-30",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "regiao": "brasil",
-      "score": 18.7,
+      "score": 19.2,
       "desatualizado": true
     }
   ],
   "recentes": [
+    {
+      "origem": "PPB",
+      "destino": "VCP",
+      "ida": "2027-03-07",
+      "volta": "2027-03-14",
+      "preco_brl": 722.0,
+      "companhia": "Azul",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2026-12-26T03:08:05.081170+00:00",
+      "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20VCP%202027-03-07%20volta%202027-03-14",
+      "mediana_rota_brl": 1589.0,
+      "desconto_pct": 54.6,
+      "teto_regiao_brl": 550,
+      "desatualizado": false
+    },
     {
       "origem": "PPB",
       "destino": "CGH",
@@ -144,8 +160,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-26",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -160,8 +176,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-28%20volta%202027-01-31",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -176,8 +192,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-23%20volta%202027-01-27",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 23.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 23.5,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -192,8 +208,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-21%20volta%202027-01-25",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 21.9,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 22.3,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -208,8 +224,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-29",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -224,8 +240,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-20%20volta%202027-01-24",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -240,8 +256,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-26%20volta%202027-01-30",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 18.7,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 19.2,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -256,8 +272,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-21%20volta%202027-01-24",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 17.6,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 18.0,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -272,8 +288,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-20%20volta%202027-01-23",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 1.9,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 2.4,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -288,8 +304,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-24%20volta%202027-01-27",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 1.9,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 2.4,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -304,8 +320,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-27%20volta%202027-01-30",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 1.9,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 2.4,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -320,8 +336,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-25%20volta%202027-01-28",
-      "mediana_rota_brl": 669.5,
-      "desconto_pct": 1.1,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 1.6,
       "teto_regiao_brl": 550,
       "desatualizado": true
     },
@@ -336,8 +352,8 @@
       "fonte": "Google Flights (verificado em 21/12/2026)",
       "observado_em": "2026-12-21T22:54:00-03:00",
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-18%20volta%202027-01-21",
-      "mediana_rota_brl": 667.5,
-      "desconto_pct": 0.2,
+      "mediana_rota_brl": 673,
+      "desconto_pct": 1.0,
       "teto_regiao_brl": 550,
       "desatualizado": true
     }
