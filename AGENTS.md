@@ -177,9 +177,12 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   quando a coleta acha tarifa que passa no filtro, o mesmo card passa a
   exibir preço/desconto (o site recarrega os dados a cada 60 s).
 - Períodos salvos em 24/12/2026: 07/03→14/03/2027 e 12/03→19/03/2027.
-- Exclusão de card (X) implementada no repositório local em 26/12/2026
-  (`app.js?v=8`, `style.css?v=11`), aguardando confirmação do Bruno para
-  publicar.
+- Exclusão de card (X) publicada em 26/12/2026 (`app.js?v=8`,
+  `style.css?v=12`).
+- Alinhamento do site publicado em 26/12/2026: cabeçalho, formulário,
+  seção, cards e rodapé compartilham a mesma borda esquerda; o espaço do
+  botão ☰ só é reservado quando a margem externa da tela não basta
+  (`assets/style.css?v=12`).
 - Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
   Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
 - Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta

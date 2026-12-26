@@ -78,8 +78,6 @@ section.rota-secao h2 { font-size: 1.3rem; margin: 0 0 12px; }
 .menu { flex-direction: column; margin: 0; }
 .menu a { display: block; border-radius: 12px; padding: 13px 14px; }
 .menu a.ativa { border-color: #3fb950; color: #3fb950; }
-header { padding-left: 56px; }
-@media (max-width: 560px) { header { padding-left: 52px; } }
 #menu { display: flex; flex-direction: column; gap: 8px; }
 #menu a { display: block; }
 
@@ -178,4 +176,14 @@ a.botao.skyscanner:hover { background: #0b86ff; }
 }
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
+}
+
+/* Alinhamento geral: cabecalho, cards e rodape na mesma borda esquerda.
+   O espaco do botao ☰ so e reservado quando a margem externa nao basta
+   (em telas largas o conteudo fica centralizado e o botao cai na margem). */
+header, main, footer {
+  padding-left: clamp(0px, calc(68px - max(36px, 50vw - 800px)), 32px);
+}
+@media (max-width: 899px) {
+  header, main, footer { padding-left: 52px; }
 }
