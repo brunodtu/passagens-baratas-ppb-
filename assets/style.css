@@ -187,3 +187,10 @@ header, main, footer {
 @media (max-width: 899px) {
   header, main, footer { padding-left: 52px; }
 }
+
+/* Logo BuscaPPB no lugar do titulo textual */
+h1.titulo-logo { margin: 6px 0 10px; line-height: 0; }
+h1.titulo-logo img {
+  display: block; width: clamp(280px, 38vw, 560px);
+  max-width: 100%; height: auto;
+}
