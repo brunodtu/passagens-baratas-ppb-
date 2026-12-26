@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-26T13:26:31.718284+00:00",
+  "gerado_em": "2026-12-26T13:27:26.258964+00:00",
   "dados_de": "2026-12-26T03:08:05.081170+00:00",
   "status": "ok",
   "detalhe": "2 preços em cache recebidos da Travelpayouts (24 consultas, 0 erros, 2 período(s) salvo(s)).",
@@ -304,22 +304,6 @@
       "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-25%20volta%202027-01-28",
       "mediana_rota_brl": 673,
       "desconto_pct": 1.6,
-      "teto_regiao_brl": 550,
-      "desatualizado": true
-    },
-    {
-      "origem": "PPB",
-      "destino": "CGH",
-      "ida": "2027-01-18",
-      "volta": "2027-01-21",
-      "preco_brl": 666,
-      "companhia": "G3",
-      "escalas": 0,
-      "fonte": "Google Flights (verificado em 21/12/2026)",
-      "observado_em": "2026-12-21T22:54:00-03:00",
-      "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20CGH%202027-01-18%20volta%202027-01-21",
-      "mediana_rota_brl": 673,
-      "desconto_pct": 1.0,
       "teto_regiao_brl": 550,
       "desatualizado": true
     }
