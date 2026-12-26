@@ -68,6 +68,7 @@ Formulário de período (só o dono salva)
 | `assets/app.js` | Busca `data/deals.json` e `data/queries.json`, monta menu, formulário de período, cards fixos por período×rota (com botões "Ver preço ao vivo no Google Flights/Skyscanner" quando ainda sem preço), filtro de cards ocultos e exclusão com X/fadeout/reorganização do grid; troca de "página" por hash. O handler do menu é registrado **antes** da busca de dados (senão o botão fica morto) |
 | `assets/style.css` | Tema escuro, grid responsivo (1/2/3 colunas), menu lateral, botão X e animação de exclusão |
 | `assets/logo-buscappb.png` | Logo BuscaPPB (1200×340, PNG transparente) exibido no lugar do título textual |
+| `assets/favicon.png` | Ícone da aba/atalho (256×256, PNG transparente) com a parte do aviãozinho do logo |
 | `scripts/collect.py` | Coletor + algoritmo (detalhes abaixo) |
 | `config.json` | Origem, moeda, desconto mínimo, tetos por região, stale |
 | `data/history.json` | Histórico de preços observados (base da mediana) |
@@ -185,6 +186,8 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   botão ☰ só é reservado quando a margem externa da tela não basta.
 - Logo BuscaPPB (anexo do Bruno) publicado em 26/12/2026 no lugar do título
   textual (`assets/logo-buscappb.png`, `style.css?v=13`).
+- Título da aba agora é `BuscaPPB` e o favicon usa a parte do aviãozinho do
+  logo (`assets/favicon.png`), publicado em 26/12/2026.
 - Congonhas: 12 preços abaixo da média (R$ 515–662, mediana ~R$ 666).
   Campinas e Porto Seguro: 1 cada. Demais rotas: formando histórico.
 - Monitoramento separado (fora deste site): PPB→CGH janeiro/2027, meta
