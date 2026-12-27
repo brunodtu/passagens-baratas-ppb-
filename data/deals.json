@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-27T22:01:05.712850+00:00",
+  "gerado_em": "2026-12-27T22:08:53.535633+00:00",
   "dados_de": "2026-12-27T22:01:10.431218+00:00",
-  "status": "ok",
-  "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca). + 2 preço(s) ao vivo do Google Flights.",
+  "status": "sem_dados_cache",
+  "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca).",
   "origem": "PPB",
   "oportunidades": [
     {
