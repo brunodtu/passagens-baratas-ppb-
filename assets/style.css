@@ -185,7 +185,8 @@ header, main, footer {
   padding-left: clamp(0px, calc(68px - max(36px, 50vw - 800px)), 32px);
 }
 @media (max-width: 899px) {
-  header, main, footer { padding-left: 52px; }
+  /* Sem coluna reservada para o botao: o site usa a largura toda. */
+  header, main, footer { padding-left: 0; }
 }
 
 /* Logo BuscaPPB no lugar do titulo textual */
@@ -193,4 +194,13 @@ h1.titulo-logo { margin: 6px 0 10px; line-height: 0; }
 h1.titulo-logo img {
   display: block; width: clamp(280px, 38vw, 560px);
   max-width: 100%; height: auto;
+}
+
+/* Mobile: botao do menu flutuando no canto direito, sobre o conteudo,
+   sem ocupar coluna; a logo encolhe o necessario para nao encostar nele. */
+@media (max-width: 899px) {
+  #btn-menu { left: auto; right: 14px; }
+  h1.titulo-logo img {
+    width: min(clamp(280px, 38vw, 560px), calc(100vw - 92px));
+  }
 }

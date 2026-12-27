@@ -171,7 +171,8 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   após 15s para o erro transitório "No artifacts named github-pages".
 - Cache do navegador já mordeu: `index.html` referencia
   `assets/style.css?v=N` e `assets/app.js?v=N`. **Ao mudar CSS/JS, subir o
-  número da versão.** (`app.js` está em `v=9` desde 27/12/2026.)
+  número da versão.** (`app.js` está em `v=9` e `style.css` em `v=14`
+  desde 27/12/2026.)
 - Verificação honesta: depois de publicar, ler o site/`deals.json` no ar e,
   em mudança de interface, testar clicando no navegador de verdade antes de
   dizer que funciona.
