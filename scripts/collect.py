@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Coletor de passagens baratas saindo de Presidente Prudente (PPB).
 
-Roda sozinho no GitHub Actions (de hora em hora), sem nenhum agente de IA:
-custo de operacao em tokens = zero.
+Roda sozinho no GitHub Actions (cron configurado de hora em hora), sem
+nenhum agente de IA: custo de operacao em tokens = zero.
 
 Fonte de precos: Travelpayouts/Aviasales Data API (preços em cache das
 buscas de usuarios, ultimas ~48h). Exige token de afiliado proprio, lido da
@@ -236,18 +236,42 @@ def fetch_travelpayouts(token, origem, moeda, periodos=None, ocultos=None):
 
 
 
-def fetch_serpapi(chave, origem, periodos=None, ocultos=None):
+SERPAPI_INTERVALO_HORAS = 3  # no maximo 1 busca a cada 3h (<= 8/dia)
+
+
+def serpapi_pode_consultar(history, agora):
+    """Controla o orcamento da SerpApi pelo intervalo entre tentativas.
+
+    O cron do GitHub Actions atrasa/pula execucoes, entao exigir hora cheia
+    (hour % 3 == 0) deixava a fonte ao vivo quase sempre de fora. Agora faz
+    no maximo uma tentativa a cada SERPAPI_INTERVALO_HORAS (8/dia, ~240/mes)
+    e guarda a ultima tentativa e um contador de rotacao no history.json.
+    """
+    ultima = history.get("serpapi_ultima")
+    if not ultima:
+        return True
+    try:
+        dt = datetime.fromisoformat(ultima)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return True
+    return (agora - dt).total_seconds() >= SERPAPI_INTERVALO_HORAS * 3600
+
+
+def fetch_serpapi(chave, origem, periodos=None, ocultos=None, indice=0):
     """Preco ao vivo do Google Flights via SerpApi (plano gratis).
 
-    Orcamento: 250 buscas/mes. O coletor roda de hora em hora; a SerpApi
-    entra so a cada 3 horas (8 buscas/dia, ~240/mes), uma combinacao
-    periodo x destino direto por vez em rotacao. Com periodos salvos, as
+    Orcamento: 250 buscas/mes. A regra de quando consultar fica em
+    serpapi_pode_consultar() (uma tentativa a cada 3h no maximo). A rotacao
+    usa `indice` (contador salvo em history.json) para percorrer, uma por
+    vez, as combinacoes periodo x destino direto. Com periodos salvos, as
     datas sao exatamente as salvas; sem periodos, usa datas variando
     (ida 20-110 dias a frente, volta 3-7 dias depois). Sem chave, nao faz nada.
     Cards ocultos (destino + datas) ficam fora da rotacao.
     """
     agora = datetime.now(timezone.utc)
-    if not chave or agora.hour % 3 != 0:
+    if not chave:
         return []
     periodos = periodos or []
     ocultos = ocultos or set()
@@ -260,19 +284,17 @@ def fetch_serpapi(chave, origem, periodos=None, ocultos=None):
         ]
         if not alvos:
             return []
-        indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(alvos)
-        periodo, destino = alvos[indice]
+        periodo, destino = alvos[indice % len(alvos)]
         ida = date.fromisoformat(periodo["ida"])
         volta = date.fromisoformat(periodo["volta"])
         if ida < agora.date():
             return []
     else:
-        indice = (agora.timetuple().tm_yday * 8 + agora.hour // 3) % len(DESTINOS_DIRETOS)
-        destino = DESTINOS_DIRETOS[indice]
+        destino = DESTINOS_DIRETOS[indice % len(DESTINOS_DIRETOS)]
         # Datas em rotacao: ida entre 20 e 110 dias a frente, volta 3-7 dias depois.
-        dias_ida = 20 + ((agora.timetuple().tm_yday * 7 + agora.hour) % 90)
+        dias_ida = 20 + ((agora.timetuple().tm_yday * 7 + indice) % 90)
         ida = (agora + timedelta(days=dias_ida)).date()
-        volta = ida + timedelta(days=3 + (agora.hour // 3) % 5)
+        volta = ida + timedelta(days=3 + indice % 5)
     params = {
         "engine": "google_flights",
         "departure_id": origem,
@@ -318,7 +340,7 @@ def fetch_serpapi(chave, origem, periodos=None, ocultos=None):
 
 
 def merge_history(history, novas, max_dias=180):
-    obs = history.get("observacoes", [])
+    obs = list(history.get("observacoes") or [])
     chaves = {
         (o["origem"], o["destino"], o["ida"], o.get("volta"), o["preco_brl"],
          o["observado_em"][:10])
@@ -333,7 +355,9 @@ def merge_history(history, novas, max_dias=180):
     limite = (datetime.now(timezone.utc) - timedelta(days=max_dias)).date().isoformat()
     obs = [o for o in obs if o["observado_em"][:10] >= limite]
     obs.sort(key=lambda o: o["observado_em"])
-    return {"observacoes": obs}
+    novo = dict(history)
+    novo["observacoes"] = obs
+    return novo
 
 
 def google_flights_link(o):
@@ -446,21 +470,36 @@ def main():
             status = "erro_fonte"
             detalhe = f"Falha ao consultar a fonte ({exc}); mantendo últimos dados."
 
-    # Fonte ao vivo (SerpApi gratis), se a chave estiver cadastrada.
-    try:
-        ao_vivo = fetch_serpapi(
-            os.environ.get("SERPAPI_KEY"), config["origem"], periodos, ocultos
-        )
-        if ao_vivo:
-            novas = novas + ao_vivo
-            detalhe += f" + {len(ao_vivo)} preço(s) ao vivo do Google Flights."
-            if status in ("aguardando_token", "sem_dados_cache"):
-                status = "ok"
-    except Exception as exc:
-        print(f"serpapi falhou: {exc}")
-
+    history_alterado = False
     if novas:
         history = merge_history(history, novas)
+        history_alterado = True
+
+    # Fonte ao vivo (SerpApi gratis), se a chave estiver cadastrada.
+    # O cron do GitHub Actions nao e pontual: controla por intervalo (>=3h
+    # desde a ultima tentativa) e rotaciona com contador salvo no historico.
+    chave_serp = (os.environ.get("SERPAPI_KEY") or "").strip()
+    agora_serp = datetime.now(timezone.utc)
+    if chave_serp and serpapi_pode_consultar(history, agora_serp):
+        seq = int(history.get("serpapi_seq") or 0)
+        try:
+            ao_vivo = fetch_serpapi(
+                chave_serp, config["origem"], periodos, ocultos, seq
+            )
+            if ao_vivo:
+                history = merge_history(history, ao_vivo)
+                detalhe += f" + {len(ao_vivo)} preço(s) ao vivo do Google Flights."
+                if status in ("aguardando_token", "sem_dados_cache"):
+                    status = "ok"
+        except Exception as exc:
+            print(f"serpapi falhou: {exc}")
+        finally:
+            # Registra a tentativa mesmo se falhou, para respeitar o limite.
+            history["serpapi_ultima"] = agora_serp.isoformat()
+            history["serpapi_seq"] = seq + 1
+            history_alterado = True
+
+    if history_alterado:
         save_json(HISTORY_PATH, history)
 
     oportunidades = [o for o in avaliar(history, config, agora, ocultos)

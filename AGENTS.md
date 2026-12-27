@@ -2,7 +2,7 @@
 
 Documento de estrutura e estado do projeto, para qualquer agente (ou humano)
 continuar o trabalho sem precisar redescobrir o que já foi feito.
-Atualizado em 26/12/2026.
+Atualizado em 27/12/2026.
 
 ## O que é
 
@@ -46,7 +46,9 @@ GitHub Actions (cron de hora em hora, minuto 17 UTC + push na main)
        ├─ Travelpayouts/Aviasales (cache) — consulta aberta por destino +
        │  datas exatas dos períodos salvos (8 + 8 × períodos), pulando
        │  combinações ocultas (destino + datas)
-       ├─ SerpApi/Google Flights (ao vivo) — 8 buscas/dia, se houver chave
+       ├─ SerpApi/Google Flights (ao vivo) — até 8 buscas/dia (1 a cada
+       │  3h no máximo), se houver chave; rotação por contador salvo em
+       │  data/history.json (serpapi_seq / serpapi_ultima)
        ├─ atualiza data/history.json (histórico de observações)
        ├─ aplica o algoritmo → data/deals.json
        └─ commita os dados de volta no repo e publica no GitHub Pages
@@ -113,20 +115,19 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
   991 = 391 erros; 1.383 = 783 erros. Teto perto de **~600 consultas/hora**.
   Não passar disso.
 
-### 2. SerpApi/Google Flights (ao vivo) — script pronto, aguardando chave
+### 2. SerpApi/Google Flights (ao vivo) — ativa
 
-- Plano grátis: 250 buscas/mês. Desenho: **8 buscas/dia** (~240/mês), uma a
-  cada 3 horas, uma combinação período × destino direto por vez em rotação,
-  só voo direto (`stops=1`), moeda BRL. Se houver períodos salvos, usa as
-  datas exatas deles; sem períodos, datas variando (ida 20–110 dias à
-  frente, volta 3–7 dias depois). Preço real do Google Flights alimenta o
-  histórico.
-- Chave lida do secret `SERPAPI_KEY`. Sem chave, o coletor ignora a fonte.
-- Estado em 24/12/2026: Bruno criou a conta na SerpApi; falta ele
-  (a) cadastrar o secret `SERPAPI_KEY` no GitHub e (b) atualizar o
-  `collect.yml` para passar `SERPAPI_KEY` ao coletor (arquivo atualizado já
-  entregue a ele). Depois disso, confirmar a primeira coleta ao vivo em
-  `data/deals.json` (campo `detalhe` ganha "+ N preço(s) ao vivo...").
+- Plano grátis: 250 buscas/mês. Desenho: **até 8 buscas/dia** (~240/mês),
+  uma tentativa a cada **3h no máximo** (não depende mais de hora cheia,
+  porque o cron do GitHub Actions atrasa/pula). Se houver períodos salvos,
+  usa as datas exatas deles; sem períodos, datas variando (ida 20–110 dias
+  à frente, volta 3–7 dias depois), só voo direto (`stops=1`), moeda BRL.
+  Preço real do Google Flights alimenta o histórico.
+- Estado (27/12/2026): chave `SERPAPI_KEY` já cadastrada; fonte ao vivo
+  funcionando (ex.: CGH 12/03→19/03/2027 R$ 536 Gol em 27/12). A rotação é
+  um contador `serpapi_seq` guardado em `data/history.json`; cada tentativa
+  (mesmo com erro/sem resultado) grava `serpapi_ultima` para respeitar o
+  intervalo de 3h. O coletor tenta de novo se a resposta vier sem preço.
 - Por que não raspar o Google Flights direto: sem API pública; navegador
   bloqueia leitura cross-origin (CORS); IP de datacenter (Actions) recebe
   CAPTCHA/bloqueio; raspar fere os termos. Não tentar.
@@ -150,21 +151,59 @@ Cópia de trabalho local (Muse): `~/workspace/goals/passagens-ppb-cgh-em-janeiro
 
 ## Operação e publicação
 
-- Push de arquivos do site: integração GitHub do Muse (exige aprovação do
-  Bruno no cartão de permissão; aprovações podem cair em reinicialização —
-  sempre verificar o commit/`deals.json` publicado antes de afirmar que
-  subiu).
-- A integração **não** cria repositório nem edita `.github/workflows/*`
-  (403). Esses passos são manuais do Bruno; entregar arquivo pronto para
-  colar, um passo de cada vez, com o clique exato.
+- O cron do GitHub Actions é `17 * * * *`, mas na prática o agendador
+  entrega bem menos: em 23–27/12/2026 foram 17 execuções agendadas em ~97h
+  (~4/dia, intervalos de 4 a 13h). Não é falha do repositório; é o
+  comportamento do GitHub Actions. O rodapé diz "atualização automática
+  periódica". Se um dia for preciso horário de verdade, usar gatilho
+  externo (cron-job.org etc.) chamando `workflow_dispatch`.
+- Push de arquivos do site: com Git + `gh` locais (token com escopo
+  `workflow`) dá para editar os workflows (`collect.yml`/`periodos.yml`);
+  a integração do Muse não edita `.github/workflows/*` (403).
+- Commits feitos pelos workflows com `GITHUB_TOKEN` **não** disparam outros
+  workflows; por isso `periodos.yml` chama `gh workflow run collect.yml`
+  explicitamente depois de salvar `queries.json`.
+- Concorrência: `collect.yml` usa grupo `pages` (`cancel-in-progress:false`)
+  e `periodos.yml` usa grupo `periodos`. O push dos dados em `collect.yml`
+  e em `periodos.yml` faz `git pull --rebase origin main` antes do push,
+  com até 3 tentativas (evita `rejected (fetch first)` quando os dois
+  fluxos rodam juntos). O deploy do Pages em `collect.yml` tem 1 retry
+  após 15s para o erro transitório "No artifacts named github-pages".
 - Cache do navegador já mordeu: `index.html` referencia
   `assets/style.css?v=N` e `assets/app.js?v=N`. **Ao mudar CSS/JS, subir o
-  número da versão.**
+  número da versão.** (`app.js` está em `v=9` desde 27/12/2026.)
 - Verificação honesta: depois de publicar, ler o site/`deals.json` no ar e,
   em mudança de interface, testar clicando no navegador de verdade antes de
   dizer que funciona.
 
-## Estado em 26/12/2026
+## Estado em 27/12/2026
+
+- Coleta sob demanda + cron configurado para hora em hora, mas o GitHub
+  Actions entrega ~4 execuções agendadas/dia (ver "Operação e publicação").
+- Correções aplicadas em 27/12/2026:
+  - `collect.yml`: `git pull --rebase origin main` com até 3 tentativas
+    antes do `git push` dos dados (corrige os 3 `rejected (fetch first)` de
+    27/12 causados por `periodos.yml` empurrar `queries.json` no meio da
+    coleta) e 1 retry no `deploy-pages` após 15s (corrige as 2 falhas
+    transitórias "No artifacts named github-pages" de 24 e 26/12).
+  - `periodos.yml`: grupo de concorrência `periodos` + mesmo retry de
+    rebase/push.
+  - `collect.py`: SerpApi deixou de exigir `hour % 3 == 0`; agora faz no
+    máximo 1 tentativa a cada 3h (≤8/dia) e rotaciona por contador
+    (`serpapi_seq`) salvo em `data/history.json`, registrando também
+    `serpapi_ultima` em tentativas sem resultado/erro.
+  - `app.js` v=9: nomes de destino sem parênteses duplicados
+    ("São Paulo (Congonhas) · CGH"); rodapé agora diz "atualização
+    automática periódica".
+- Último quadro de dados (27/12/2026 20:46 UTC): status `sem_dados_cache`
+  (rodada sem cache Travelpayouts); CGH janeiro com preços antigos do seed
+  (R$ 515/544, selo "preço antigo — confira"); CGH 12/03→19/03/2027 R$ 536
+  Gol (ao vivo 27/12 00:55 UTC); VCP 07/03→14/03/2027 R$ 722 Azul (ao vivo
+  26/12 03:08 UTC); 3 períodos salvos; 8 cards ocultos (CGH janeiro).
+- O histórico ainda guarda 4 observações antigas de GIG e 4 de SDU (Rio);
+  são ignoradas pelo filtro de destinos diretos e não aparecem no site.
+
+## Estado anterior (26/12/2026)
 
 - Coleta horária rodando (antes da mudança de períodos: 200 consultas,
   0 erros, 2 preços em cache).

@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,7 +44,20 @@ jobs:
             echo "Sem mudancas nos dados."
           else
             git commit -m "Atualiza precos e oportunidades ($(date -u +%F' '%H:%M) UTC)"
-            git push
+            # Outro fluxo (periodos.yml) pode empurrar data/queries.json
+            # enquanto a coleta roda; rebase antes do push evita o
+            # "rejected (fetch first)". Tenta de novo se preciso.
+            for tentativa in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+              if [ "$tentativa" = "3" ]; then
+                echo "Falha ao empurrar os dados apos 3 tentativas."
+                exit 1
+              fi
+            done
           fi
 
       - name: Montar site
@@ -62,4 +75,14 @@ jobs:
           path: _site
 
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Aguardar antes de repetir o deploy
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 15
+
+      - name: Repetir deploy (falha transitoria do Pages)
+        id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

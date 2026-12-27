@@ -19,6 +19,13 @@ const NOMES = {
 };
 const REPO_GITHUB = "brunodtu/passagens-baratas-ppb-";
 
+// Nome do destino sem parenteses duplicados: "São Paulo (Congonhas) · CGH".
+const nomeDestino = cod => {
+  const base = NOMES[cod] ||
+    (ROTAS_DIRETAS.find(([c]) => c === cod) || [])[1] || cod;
+  return base.includes(`(${cod})`) ? base : `${base} · ${cod}`;
+};
+
 const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const dataBR = iso => {
   if (!iso) return "";
@@ -318,7 +325,7 @@ async function main() {
     statusEl.classList.toggle("aviso", dados.status !== "ok");
 
     const card = (o, destaque) => {
-      const destino = NOMES[o.destino] ? `${NOMES[o.destino]} (${o.destino})` : o.destino;
+      const destino = nomeDestino(o.destino);
       let desconto = "";
       if (destaque) {
         desconto = o.desconto_pct != null
@@ -354,7 +361,7 @@ async function main() {
     // Card fixo para cada periodo pesquisado, em todas as rotas diretas.
     // Quando a API acha uma tarifa que passa no filtro, o card vira card de preco.
     const cardPeriodo = (cod, nome, periodo, o) => {
-      const destino = NOMES[cod] ? `${NOMES[cod]} (${cod})` : cod;
+      const destino = nomeDestino(cod);
       const botoes = botoesAoVivo("PPB", cod, periodo.ida, periodo.volta);
       const attrs = attrsCard(cod, periodo.ida, periodo.volta);
       if (!o) {
@@ -409,7 +416,7 @@ async function main() {
       const conteudo = corpo || `<p class="vazio">Nenhum preço abaixo da média nesta rota ainda.
            A coleta de hora em hora segue procurando.</p>`;
       return `<section class="rota-secao" id="rota-${cod}" hidden>
-        <h2>✈️ Presidente Prudente → ${nome} (${cod})</h2>
+        <h2>✈️ Presidente Prudente → ${nomeDestino(cod)}</h2>
         <div class="secao-lista">${conteudo}</div>
       </section>`;
     }).join("");

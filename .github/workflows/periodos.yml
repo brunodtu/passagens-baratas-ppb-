@@ -9,6 +9,10 @@ permissions:
   issues: write
   actions: write
 
+concurrency:
+  group: periodos
+  cancel-in-progress: false
+
 jobs:
   salvar:
     if: github.event.issue.user.login == github.repository_owner
@@ -39,8 +43,19 @@ jobs:
             echo "Sem mudancas."
           else
             git commit -m "Atualiza periodos salvos (issue #${{ github.event.issue.number }})"
-            git pull --rebase origin main
-            git push
+            # A coleta tambem empurra commits para a main; rebase antes do
+            # push evita o "rejected (fetch first)".
+            for tentativa in 1 2 3; do
+              if git pull --rebase origin main && git push; then
+                break
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+              if [ "$tentativa" = "3" ]; then
+                echo "Falha ao empurrar queries.json apos 3 tentativas."
+                exit 1
+              fi
+            done
           fi
 
       - name: Disparar coleta imediata
