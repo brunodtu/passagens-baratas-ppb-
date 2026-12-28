@@ -515,8 +515,20 @@
       "fonte": "Google Flights ao vivo (SerpApi)",
       "observado_em": "2026-12-28T01:21:12.361568+00:00",
       "link": null
+    },
+    {
+      "origem": "PPB",
+      "destino": "NAT",
+      "ida": "2027-03-07",
+      "volta": "2027-03-14",
+      "preco_brl": 4759.0,
+      "companhia": "Azul",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2026-12-28T20:54:52.629186+00:00",
+      "link": null
     }
   ],
-  "serpapi_ultima": "2026-12-28T09:57:16.792195+00:00",
-  "serpapi_seq": 3
+  "serpapi_ultima": "2026-12-28T20:54:52.629161+00:00",
+  "serpapi_seq": 4
 }
