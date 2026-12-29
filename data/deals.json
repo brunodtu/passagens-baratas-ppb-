@@ -1,8 +1,8 @@
 {
-  "gerado_em": "2026-12-28T20:54:50.301319+00:00",
+  "gerado_em": "2026-12-29T03:46:43.408672+00:00",
   "dados_de": "2026-12-28T20:54:52.629186+00:00",
-  "status": "ok",
-  "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca). + 1 preço(s) ao vivo do Google Flights.",
+  "status": "sem_dados_cache",
+  "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca).",
   "origem": "PPB",
   "oportunidades": [
     {
@@ -93,7 +93,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 19.3,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -229,7 +229,7 @@
       "mediana_rota_brl": 664.0,
       "desconto_pct": 19.3,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
