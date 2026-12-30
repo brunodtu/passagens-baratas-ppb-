@@ -1,6 +1,6 @@
 {
-  "gerado_em": "2026-12-30T09:32:16.047960+00:00",
-  "dados_de": "2026-12-30T09:32:31.027620+00:00",
+  "gerado_em": "2026-12-30T17:46:11.913603+00:00",
+  "dados_de": "2026-12-30T17:46:14.578355+00:00",
   "status": "ok",
   "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca). + 2 preço(s) ao vivo do Google Flights.",
   "origem": "PPB",
@@ -196,6 +196,22 @@
       "desconto_pct": 22.2,
       "teto_regiao_brl": 550,
       "desatualizado": true
+    },
+    {
+      "origem": "PPB",
+      "destino": "VCP",
+      "ida": "2027-03-12",
+      "volta": "2027-03-19",
+      "preco_brl": 1247.0,
+      "companhia": "Azul",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2026-12-30T17:46:14.578355+00:00",
+      "link": "https://www.google.com/travel/flights?q=Voos%20de%20PPB%20para%20VCP%202027-03-12%20volta%202027-03-19",
+      "mediana_rota_brl": 1589.0,
+      "desconto_pct": 21.5,
+      "teto_regiao_brl": 550,
+      "desatualizado": false
     },
     {
       "origem": "PPB",

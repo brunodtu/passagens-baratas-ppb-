@@ -539,8 +539,32 @@
       "fonte": "Google Flights ao vivo (SerpApi)",
       "observado_em": "2026-12-30T09:32:31.027620+00:00",
       "link": null
+    },
+    {
+      "origem": "PPB",
+      "destino": "VCP",
+      "ida": "2027-03-12",
+      "volta": "2027-03-19",
+      "preco_brl": 1247.0,
+      "companhia": "Azul",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2026-12-30T17:46:14.578355+00:00",
+      "link": null
+    },
+    {
+      "origem": "PPB",
+      "destino": "VCP",
+      "ida": "2027-03-12",
+      "volta": "2027-03-19",
+      "preco_brl": 1872.0,
+      "companhia": "Azul",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2026-12-30T17:46:14.578355+00:00",
+      "link": null
     }
   ],
-  "serpapi_ultima": "2026-12-30T09:32:31.027586+00:00",
-  "serpapi_seq": 9
+  "serpapi_ultima": "2026-12-30T17:46:14.578333+00:00",
+  "serpapi_seq": 10
 }
