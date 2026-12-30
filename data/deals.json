@@ -1,5 +1,5 @@
 {
-  "gerado_em": "2026-12-29T20:52:01.616231+00:00",
+  "gerado_em": "2026-12-30T01:56:24.263983+00:00",
   "dados_de": "2026-12-28T20:54:52.629186+00:00",
   "status": "sem_dados_cache",
   "detalhe": "A fonte respondeu, mas sem preços em cache para PPB nesta rodada (cobertura de aeroporto pequeno pode ser fraca).",
@@ -21,7 +21,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 54.6,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -111,7 +111,7 @@
       "teto_regiao_brl": 550,
       "regiao": "brasil",
       "score": 19.3,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -165,7 +165,7 @@
       "mediana_rota_brl": 1589.0,
       "desconto_pct": 54.6,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
@@ -245,7 +245,7 @@
       "mediana_rota_brl": 664.0,
       "desconto_pct": 19.3,
       "teto_regiao_brl": 550,
-      "desatualizado": false
+      "desatualizado": true
     },
     {
       "origem": "PPB",
