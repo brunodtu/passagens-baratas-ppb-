@@ -563,8 +563,20 @@
       "fonte": "Google Flights ao vivo (SerpApi)",
       "observado_em": "2026-12-30T17:46:14.578355+00:00",
       "link": null
+    },
+    {
+      "origem": "PPB",
+      "destino": "CGH",
+      "ida": "2027-03-09",
+      "volta": "2027-03-11",
+      "preco_brl": 626.0,
+      "companhia": "Gol",
+      "escalas": 0,
+      "fonte": "Google Flights ao vivo (SerpApi)",
+      "observado_em": "2027-01-01T20:02:33.684206+00:00",
+      "link": null
     }
   ],
-  "serpapi_ultima": "2027-01-01T11:25:34.111996+00:00",
-  "serpapi_seq": 16
+  "serpapi_ultima": "2027-01-01T20:02:33.684182+00:00",
+  "serpapi_seq": 17
 }
